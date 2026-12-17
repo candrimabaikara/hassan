@@ -1303,29 +1303,44 @@
             });
             return entries;
         }
-        function getMemberDepositAmount(memberObj) {
+        // ফরওয়ার্ড-অনলি জমা ট্র্যাকার: টাকা বাড়লে শুধু সামনের দিকে আগাবে, মাইনাস করলে পিছনে যাবে না
+        function getMemberForwardOnlyDeposit(memberObj) {
             if (typeof memberObj === "number") return Math.max(0, roundMoneyCalc(memberObj));
             if (!memberObj || typeof memberObj !== "object") return 0;
+
+            const currentWallet = Math.max(0, roundMoneyCalc(memberObj.weeklyPaid ?? 0));
             const candidates = [
                 roundMoneyCalc(memberObj.totalDepositedEver ?? 0),
                 roundMoneyCalc(memberObj.totalDepositedPool ?? 0),
                 roundMoneyCalc(memberObj.weeklyQuotaPool ?? 0),
                 roundMoneyCalc(memberObj.dailyDrawPaid ?? 0),
-                roundMoneyCalc(memberObj.weeklyPaid ?? 0),
-                roundMoneyCalc(memberObj.maxLockedDepositPool ?? 0)
+                roundMoneyCalc(memberObj.maxLockedDepositPool ?? 0),
+                currentWallet
             ];
-            let depositAmt = Math.max(0, ...candidates);
+            let maxDeposit = Math.max(0, ...candidates);
+
             if (memberObj.phone) {
+                const lockKey = "lockedDepositPool_" + memberObj.phone;
+                const lastWalletKey = "lastSeenWallet_" + memberObj.phone;
                 try {
-                    const lastLocked = roundMoneyCalc(safeStorageGet("lockedDepositPool_" + memberObj.phone, "0"));
-                    if (lastLocked > depositAmt) {
-                        depositAmt = lastLocked;
-                    } else if (depositAmt > lastLocked) {
-                        safeStorageSet("lockedDepositPool_" + memberObj.phone, String(depositAmt));
+                    const lastLocked = roundMoneyCalc(safeStorageGet(lockKey, "0"));
+                    const lastSeenWallet = roundMoneyCalc(safeStorageGet(lastWalletKey, "0"));
+
+                    // যদি ওয়ালেটে নতুন টাকা জমা হয় (বাড়ে), তাহলে লকড জমাতেও ঠিক সেই পরিমাণ সামনে যোগ হবে
+                    if (currentWallet > lastSeenWallet) {
+                        const addedAmount = calcSub(currentWallet, lastSeenWallet);
+                        const grownLocked = calcAdd(Math.max(lastLocked, maxDeposit), addedAmount);
+                        maxDeposit = Math.max(maxDeposit, grownLocked);
+                    } else {
+                        // মাইনাস হলে আগের সর্বোচ্চ মানই বজায় থাকবে, পিছনে যাবে না
+                        maxDeposit = Math.max(maxDeposit, lastLocked);
                     }
+
+                    safeStorageSet(lockKey, String(maxDeposit));
+                    safeStorageSet(lastWalletKey, String(currentWallet));
                 } catch (e) {}
             }
-            return depositAmt;
+            return maxDeposit;
         }
         function computeMemberWeekQuotaSlots(memberObj) {
             const nowDate = getServerAlignedDate();
@@ -1343,11 +1358,11 @@
                 }
             }
             const quota = getRequiredDrawQuota();
-            const totalDepositedOnly = getMemberDepositAmount(memberObj);
+            const totalDepositedOnly = getMemberForwardOnlyDeposit(memberObj);
             const fullButtonsCount = Math.floor(totalDepositedOnly / quota);
             const partialRemainderCount = (totalDepositedOnly % quota) > 0 ? 1 : 0;
             const diffDaysFromStart = Math.max(0, Math.round((todayMidnight.getTime() - startAnchor.getTime()) / 86400000));
-            const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + partialRemainderCount + 1);
+            const totalDaysToRender = Math.max(7, diffDaysFromStart + 7, fullButtonsCount + partialRemainderCount + 7);
             const drawDayMode = samityConfig?.drawDay || "Daily";
             const dayNameToIdx = {
                 "Sunday": 0, "Monday": 1, "Tuesday": 2, "Wednesday": 3,
@@ -1401,8 +1416,20 @@
                 ? memberOrWallet
                 : { totalDepositedPool: memberOrWallet };
             const allSlots = computeMemberWeekQuotaSlots(memberObj);
-            const firstUnpaidIdx = allSlots.findIndex((s) => !s.isFull);
-            const startIdx = firstUnpaidIdx > 2 ? Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7)) : 0;
+            // সর্বশেষ যে ঘরটিতে টাকা জমা হয়েছে (পূর্ণ বা আংশিক) সেটি অনুযায়ী গ্রিড সামনে আগাবে
+            let lastTouchedIdx = -1;
+            for (let i = 0; i < allSlots.length; i++) {
+                if (allSlots[i].isDueDay && allSlots[i].paid > 0) {
+                    lastTouchedIdx = i;
+                }
+            }
+            const firstUnpaidIdx = allSlots.findIndex((s) => s.isDueDay && !s.isFull);
+            let startIdx = 0;
+            if (lastTouchedIdx >= 3) {
+                startIdx = Math.min(lastTouchedIdx - 2, Math.max(0, allSlots.length - 7));
+            } else if (firstUnpaidIdx > 2) {
+                startIdx = Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7));
+            }
             const visibleSlots = allSlots.slice(startIdx, startIdx + 7);
             return `
                 <div class="seven-days-grid">
@@ -3038,7 +3065,7 @@
                 const pos = idx + 1;
                 const isCut = !!item.cutStartTime;
                 const isBreak = !!item.isOnBreak;
-                const secret = getRiderSecretConfig(item.name, item.phone);7
+                const secret = getRiderSecretConfig(item.name, item.phone);
                 let topClass = pos === 1 ? 'top-1' : (pos === 2 ? 'top-2' : (pos === 3 ? 'top-3' : ''));
                 if (isBreak) topClass += ' is-on-break';
                 else if (isCut) topClass += ' is-cut';
