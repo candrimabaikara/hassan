@@ -1174,7 +1174,6 @@
             lastOfficialWinnerPhoto: "",
             officialDrawCooldownUntil: 0,
             officialDrawCompletedForDate: "",
-            resetEpoch: 0,
             memberIdQuotas: {}
         };
         let samityAllowedStatus = {};
@@ -1304,38 +1303,7 @@
             });
             return entries;
         }
-
-        // শুধু টাকা যোগ করার ক্ষেত্রে সামনের দিকে আগাবে; রিপ্লেস/রিসেট হলে জিরো হয়ে নতুন করে শুরু হবে;
-        // ওয়ালেট থেকে টাকা মাইনাস করলে তারিখ ও বারের কোঠাগুলো পিছনে যাবে না।
-        function getForwardOnlyAdvanceAmount(memberObj) {
-            if (!memberObj) return 0;
-            const currentResetEpoch = String(samityConfig?.resetEpoch ?? memberObj?.resetEpoch ?? "0");
-            const memberKey = memberObj.phone || memberObj.name || "member";
-            const storageKey = `advProgress_${currentResetEpoch}_${memberKey}`;
-
-            let explicitAdvance = 0;
-            if (memberObj.totalDepositedEver !== undefined && memberObj.totalDepositedEver !== null) {
-                explicitAdvance = roundMoneyCalc(memberObj.totalDepositedEver);
-            } else if (memberObj.totalDepositedPool !== undefined && memberObj.totalDepositedPool !== null) {
-                explicitAdvance = roundMoneyCalc(memberObj.totalDepositedPool);
-            } else {
-                explicitAdvance = Math.max(0, roundMoneyCalc(memberObj.weeklyPaid ?? memberObj.dailyDrawPaid ?? 0));
-            }
-
-            if (explicitAdvance <= 0) {
-                // রিপ্লেস বা নতুন খেলায় জিরো হয়ে শুরু হলে প্রোগ্রেস ০ থেকে শুরু হবে
-                if (memberObj.isWinner || (roundMoneyCalc(memberObj.weeklyPaid || 0) === 0 && !memberObj.totalDepositedEver && !memberObj.totalDepositedPool)) {
-                    safeStorageSet(storageKey, "0");
-                    return 0;
-                }
-            }
-
-            const prevSavedAdvance = Math.max(0, roundMoneyCalc(safeStorageGet(storageKey, "0")));
-            const forwardAdvance = Math.max(prevSavedAdvance, Math.max(0, explicitAdvance));
-            safeStorageSet(storageKey, String(forwardAdvance));
-            return forwardAdvance;
-        }
-
+        // শুধুমাত্র জমা (প্লাস) হলেই বার ও তারিখের ঘর সামনের দিকে আগাবে; টাকা মাইনাস করলে পিছনে ফিরবে না
         function computeMemberWeekQuotaSlots(memberObj) {
             const nowDate = getServerAlignedDate();
             const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
@@ -1350,8 +1318,28 @@
                 startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
             }
             const quota = getRequiredDrawQuota();
-            const forwardAdvancePool = getForwardOnlyAdvanceAmount(memberObj);
-            const fullButtonsCount = Math.floor(forwardAdvancePool / quota);
+            const candidates = [
+                roundMoneyCalc(memberObj?.totalDepositedEver ?? 0),
+                roundMoneyCalc(memberObj?.totalDepositedPool ?? 0),
+                roundMoneyCalc(memberObj?.weeklyQuotaPool ?? 0),
+                roundMoneyCalc(memberObj?.dailyDrawPaid ?? 0),
+                roundMoneyCalc(memberObj?.weeklyPaid ?? 0),
+                roundMoneyCalc(memberObj?.maxLockedDepositPool ?? 0)
+            ];
+            let totalDepositedOnly = Math.max(0, ...candidates);
+            const memberKeyId = memberObj?.phone || memberObj?.keyPhone || (memberObj?.name ? "name_" + normalizeName(memberObj.name) : "");
+            if (memberKeyId) {
+                try {
+                    const storageKey = "lockedDepositPool_" + memberKeyId;
+                    const lastLocked = roundMoneyCalc(safeStorageGet(storageKey, "0"));
+                    if (lastLocked > totalDepositedOnly) {
+                        totalDepositedOnly = lastLocked;
+                    } else if (totalDepositedOnly > lastLocked) {
+                        safeStorageSet(storageKey, String(totalDepositedOnly));
+                    }
+                } catch (e) {}
+            }
+            const fullButtonsCount = Math.floor(totalDepositedOnly / quota);
             const diffDaysFromStart = Math.max(0, Math.round((todayMidnight.getTime() - startAnchor.getTime()) / 86400000));
             const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + 2);
             const drawDayMode = samityConfig?.drawDay || "Daily";
@@ -1378,7 +1366,7 @@
                     isToday: dKey === todayKey
                 });
             }
-            let pool = Math.max(0, forwardAdvancePool);
+            let pool = totalDepositedOnly;
             for (let i = 0; i < slots.length; i++) {
                 if (pool <= 0) break;
                 if (!slots[i].isDueDay) continue;
@@ -1392,21 +1380,16 @@
                 isPartial: s.isDueDay && s.paid > 0 && s.paid < quota
             }));
         }
-
         function isMemberPaidForCurrentDraw(memberObj) {
             if (!memberObj) return false;
             if (samityConfig?.paidListClearTimestamp && Date.now() < samityConfig.paidListClearTimestamp) {
                 return false;
             }
-            const quota = getRequiredDrawQuota();
-            const forwardAdvancePool = getForwardOnlyAdvanceAmount(memberObj);
-            if (forwardAdvancePool >= quota) return true;
             const slots = computeMemberWeekQuotaSlots(memberObj);
             const dueSlotsUpToToday = slots.filter((s) => s.isPastOrToday && s.isDueDay);
             if (dueSlotsUpToToday.length === 0) return false;
             return dueSlotsUpToToday.every((s) => s.isFull);
         }
-
         function renderSevenDaysGridHTML(memberOrWallet) {
             const memberObj = typeof memberOrWallet === "object" && memberOrWallet !== null
                 ? memberOrWallet
@@ -1431,7 +1414,6 @@
                 </div>
             `;
         }
-
         function getWheelEligibleEntries() {
             const list = [];
             Object.entries(samityApprovedMembers).forEach(([kPhone, m]) => {
@@ -1912,7 +1894,6 @@
                 lastOfficialWinnerPhoto: "",
                 officialDrawCooldownUntil: 0,
                 officialDrawCompletedForDate: "",
-                resetEpoch: 0,
                 memberIdQuotas: {},
                 ...(snap.val() || {})
             };
