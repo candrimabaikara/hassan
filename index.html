@@ -1053,7 +1053,6 @@
     </div>
 
     <script>
-        const DEFAULT_GAME_START_DATE = "2026-12-13";
         const ONE_MINUTE_MS = 1 * 60 * 1000;
         const OFFICIAL_WINNER_LOCK_MS = ONE_MINUTE_MS;
         const THIRTY_SECONDS_MS = 30 * 1000;
@@ -1195,7 +1194,7 @@
         let samityConfig = {
             registrationOpen: true,
             dailyQuota: 200,
-            drawStartDate: DEFAULT_GAME_START_DATE,
+            drawStartDate: "",
             drawDay: "Daily",
             drawTime: "21:00-21:30",
             forcedWinner: "",
@@ -1337,14 +1336,12 @@
             });
             return entries;
         }
-
-        // [FIXED] বার ও ডেট অনুযায়ী ঘর শুধু সামনের দিকে আগাবে — টাকা মাইনাস করলেও পিছনে যাবে না।
         function computeMemberWeekQuotaSlots(memberObj) {
             const nowDate = getServerAlignedDate();
             const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
             const todayKey = formatDateKey(todayMidnight);
-            const anchorKey = samityConfig?.drawStartDate || memberObj?.quotaStartDateKey || DEFAULT_GAME_START_DATE;
-            let startAnchor = new Date(DEFAULT_GAME_START_DATE + "T00:00:00");
+            let startAnchor = todayMidnight;
+            const anchorKey = samityConfig?.drawStartDate || memberObj?.quotaStartDateKey || "";
             if (anchorKey) {
                 const parsed = new Date(anchorKey + "T00:00:00");
                 if (!isNaN(parsed.getTime())) startAnchor = parsed;
@@ -1353,25 +1350,10 @@
                 startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
             }
             const quota = getRequiredDrawQuota();
-            const mKey = memberObj?.phone || "";
-            const storageKey = mKey ? `maxProgressPool_${anchorKey}_${mKey}` : "";
-            const localSavedMax = storageKey ? Number(safeStorageGet(storageKey, "0")) : 0;
-
-            const rawDeposited = Math.max(
+            const totalDepositedEver = Math.max(
                 0,
-                roundMoneyCalc(memberObj?.highestDepositedEver ?? 0),
-                roundMoneyCalc(memberObj?.totalDepositedPool ?? 0),
-                roundMoneyCalc(memberObj?.weeklyQuotaPool ?? 0),
-                roundMoneyCalc(memberObj?.dailyDrawPaid ?? 0),
-                roundMoneyCalc(memberObj?.weeklyPaid ?? 0),
-                localSavedMax
+                roundMoneyCalc(memberObj?.totalDepositedPool ?? memberObj?.weeklyQuotaPool ?? memberObj?.dailyDrawPaid ?? 0)
             );
-
-            if (storageKey && rawDeposited > localSavedMax) {
-                safeStorageSet(storageKey, String(rawDeposited));
-            }
-
-            const totalDepositedEver = rawDeposited;
             const fullButtonsCount = Math.floor(totalDepositedEver / quota);
             const diffDaysFromStart = Math.max(0, Math.round((todayMidnight.getTime() - startAnchor.getTime()) / 86400000));
             const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + 2);
@@ -1413,7 +1395,6 @@
                 isPartial: s.isDueDay && s.paid > 0 && s.paid < quota
             }));
         }
-
         function isMemberPaidForCurrentDraw(memberObj) {
             if (!memberObj) return false;
             if (samityConfig?.paidListClearTimestamp && Date.now() < samityConfig.paidListClearTimestamp) {
@@ -1424,14 +1405,13 @@
             if (dueSlotsUpToToday.length === 0) return false;
             return dueSlotsUpToToday.every((s) => s.isFull);
         }
-
         function renderSevenDaysGridHTML(memberOrWallet) {
             const memberObj = typeof memberOrWallet === "object" && memberOrWallet !== null
                 ? memberOrWallet
                 : { totalDepositedPool: memberOrWallet };
             const allSlots = computeMemberWeekQuotaSlots(memberObj);
             const firstUnpaidIdx = allSlots.findIndex((s) => !s.isFull);
-            const startIdx = firstUnpaidIdx > 2 ? Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7)) : Math.max(0, allSlots.length - 7);
+            const startIdx = firstUnpaidIdx > 2 ? Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7)) : 0;
             const visibleSlots = allSlots.slice(startIdx, startIdx + 7);
             return `
                 <div class="seven-days-grid">
@@ -1449,7 +1429,6 @@
                 </div>
             `;
         }
-
         function getWheelEligibleEntries() {
             const list = [];
             Object.entries(samityApprovedMembers).forEach(([kPhone, m]) => {
@@ -1918,11 +1897,10 @@
         });
 
         db.ref('tanSamity/config').on('value', (snap) => {
-            const remote = snap.val() || {};
             samityConfig = {
                 registrationOpen: true,
                 dailyQuota: 200,
-                drawStartDate: DEFAULT_GAME_START_DATE,
+                drawStartDate: "",
                 drawDay: "Daily",
                 drawTime: "21:00-21:30",
                 forcedWinner: "",
@@ -1935,9 +1913,8 @@
                 officialDrawCooldownUntil: 0,
                 officialDrawCompletedForDate: "",
                 memberIdQuotas: {},
-                ...remote
+                ...(snap.val() || {})
             };
-            if (!samityConfig.drawStartDate) samityConfig.drawStartDate = DEFAULT_GAME_START_DATE;
             const isDaily = (samityConfig.drawDay === "Daily");
             document.getElementById("drawTypeBadgeHeader").innerText = isDaily ? "প্রতিদিনের খেলা" : "সাপ্তাহিক খেলা";
             applyLotteryAndSerialVisibility();
@@ -2146,8 +2123,7 @@
             let durationMin = (endH * 60 + endM) - (startH * 60 + startM);
             if (durationMin < 0) durationMin += 1440;
             const quotaAmt = getRequiredDrawQuota();
-            const activeStart = samityConfig.drawStartDate || DEFAULT_GAME_START_DATE;
-            const startDateBadge = activeStart ? ` | 📅 শুরু: ${activeStart}` : "";
+            const startDateBadge = samityConfig.drawStartDate ? ` | 📅 শুরু: ${samityConfig.drawStartDate}` : "";
             const scheduleSubInfo = `
                 <div style="font-size:9.5px; color:#fde047; font-weight:600; margin-top:2px;">⏰ ${start12} - ${end12} (${durationMin} মিঃ)${startDateBadge}</div>
                 <div style="font-size:10px; color:#86efac; font-weight:700; margin-top:1px;">💰 নির্ধারিত টাকা: ৳${quotaAmt}</div>
@@ -2206,9 +2182,8 @@
 
         function isWithinScheduleTime() {
             const now = getServerAlignedDate();
-            const activeStart = samityConfig.drawStartDate || DEFAULT_GAME_START_DATE;
-            if (activeStart) {
-                const parts = activeStart.split("-");
+            if (samityConfig.drawStartDate) {
+                const parts = samityConfig.drawStartDate.split("-");
                 if (parts.length === 3) {
                     const startD = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0, 0);
                     const todayD = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
@@ -2315,7 +2290,7 @@
             if (!isWithinScheduleTime() || isOfficialDrawCompletedForToday()) return;
             if (samityConfig.isWheelLocked || isSpinningWheel) return;
             const minsLeft = getMinutesUntilScheduleEnd();
-            const roundKey = `${getTodayDateKey()}_${samityConfig.drawStartDate || DEFAULT_GAME_START_DATE}_${samityConfig.drawTime}`;
+            const roundKey = `${getTodayDateKey()}_${samityConfig.drawStartDate || ""}_${samityConfig.drawTime}`;
             if (minsLeft > 0 && minsLeft <= 6 && autoFallbackSpinTriggeredForRound !== roundKey) {
                 autoFallbackSpinTriggeredForRound = roundKey;
                 const eligible = getWheelEligibleEntries();
