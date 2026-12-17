@@ -1210,65 +1210,6 @@
         let serverTimeOffsetMs = 0;
         const WEEK_ORDER_SUN_TO_SAT = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
 
-        // ========== মূল ফিক্স: মাইনাস করলে ঘর পেছাবে না, কিন্তু প্লাস করলে ঠিকই সামনের দিকে আগাবে ==========
-        const MEMBER_LAST_SEEN_WALLET_MAP = {};
-
-        function loadLocalPoolCache(phone) {
-            const raw = safeStorageGet("samityPoolCache_" + phone, "0");
-            return Math.max(0, roundMoneyCalc(raw));
-        }
-        function saveLocalPoolCache(phone, val) {
-            safeStorageSet("samityPoolCache_" + phone, String(Math.max(0, roundMoneyCalc(val))));
-        }
-
-        // Firebase থেকে ডেটা আসার সাথে সাথে প্রতিটি সদস্যের প্লাস/মাইনাস ট্র্যাক করা
-        function syncMonotonicDepositPools(membersMap) {
-            if (!membersMap || typeof membersMap !== "object") return;
-            Object.entries(membersMap).forEach(([phoneKey, m]) => {
-                if (!m) return;
-                const currentWallet = roundMoneyCalc(m.weeklyPaid ?? m.dailyDrawPaid ?? 0);
-                const dbPool = Math.max(0, roundMoneyCalc(m.totalDepositedPool ?? m.weeklyQuotaPool ?? 0));
-                const localPool = loadLocalPoolCache(phoneKey);
-                let effectivePool = Math.max(dbPool, localPool);
-
-                const hasPrev = Object.prototype.hasOwnProperty.call(MEMBER_LAST_SEEN_WALLET_MAP, phoneKey);
-                const prevWallet = hasPrev ? MEMBER_LAST_SEEN_WALLET_MAP[phoneKey] : currentWallet;
-
-                if (hasPrev) {
-                    if (currentWallet > prevWallet) {
-                        // টাকা যোগ হয়েছে (প্লাস) -> পার্থক্যটুকু পুলে যোগ করে সামনের দিকে আগাও
-                        const addedDelta = calcSub(currentWallet, prevWallet);
-                        effectivePool = calcAdd(effectivePool, addedDelta);
-                    }
-                    // মাইনাস হলে (currentWallet < prevWallet) effectivePool কমানো হবে না!
-                } else {
-                    // প্রথমবার লোড হলে: যদি বর্তমান ওয়ালেট পুলের চেয়ে বেশি হয়, পুল আপডেট করো
-                    if (currentWallet > effectivePool) {
-                        effectivePool = currentWallet;
-                    }
-                }
-
-                // সর্বদা বর্তমান ওয়ালেট আপডেট করে রাখো যাতে পরের বার প্লাস করলে ডেল্টা ধরা যায়
-                MEMBER_LAST_SEEN_WALLET_MAP[phoneKey] = currentWallet;
-                saveLocalPoolCache(phoneKey, effectivePool);
-
-                // Firebase-এর totalDepositedPool যেন সবসময় সর্বোচ্চ মান ধরে রাখে
-                if (effectivePool > dbPool) {
-                    db.ref('tanSamity/approvedMembers/' + phoneKey + '/totalDepositedPool').set(effectivePool).catch(() => {});
-                }
-            });
-        }
-
-        function getMemberEffectiveDepositAmount(memberObj) {
-            if (!memberObj) return 0;
-            const phoneKey = memberObj.phone || "";
-            const dbPool = Math.max(0, roundMoneyCalc(memberObj.totalDepositedPool ?? memberObj.weeklyQuotaPool ?? 0));
-            const localPool = phoneKey ? loadLocalPoolCache(phoneKey) : 0;
-            const currentWallet = Math.max(0, roundMoneyCalc(memberObj.weeklyPaid ?? memberObj.dailyDrawPaid ?? 0));
-            return Math.max(dbPool, localPool, currentWallet);
-        }
-        // ===================================================================================================
-
         db.ref('.info/serverTimeOffset').on('value', (snap) => {
             serverTimeOffsetMs = Number(snap.val() || 0);
         });
@@ -1378,6 +1319,90 @@
             return entries;
         }
 
+        // === মূল সমাধান: হাই-ওয়াটার মার্ক (মাইনাস করলে ঘর পেছনে যাবে না, শুধু জমা দিলে সামনের দিকে আগাবে) ===
+        const LOCAL_TRACK_KEY = "samityMemberDepositTracker_v2";
+        function loadDepositTrackerMap() {
+            try {
+                const raw = safeStorageGet(LOCAL_TRACK_KEY, "{}");
+                const obj = JSON.parse(raw);
+                return (obj && typeof obj === "object") ? obj : {};
+            } catch (e) {
+                return {};
+            }
+        }
+        function saveDepositTrackerMap(map) {
+            try {
+                safeStorageSet(LOCAL_TRACK_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function syncAndPersistDepositPools(membersObj) {
+            if (!membersObj || typeof membersObj !== "object") return;
+            const tracker = loadDepositTrackerMap();
+            let trackerChanged = false;
+            const dbUpdates = {};
+
+            Object.entries(membersObj).forEach(([keyPhone, m]) => {
+                if (!m || typeof m !== "object") return;
+                const currentWallet = Math.max(0, roundMoneyCalc(m.weeklyPaid ?? 0));
+                const currentDaily = Math.max(0, roundMoneyCalc(m.dailyDrawPaid ?? 0));
+                const dbPool = Math.max(0, roundMoneyCalc(m.totalDepositedPool ?? m.weeklyQuotaPool ?? 0));
+
+                const prev = tracker[keyPhone] || {
+                    lastWallet: currentWallet,
+                    lastDaily: currentDaily,
+                    pool: Math.max(dbPool, currentWallet, currentDaily)
+                };
+
+                let newPool = Math.max(prev.pool || 0, dbPool);
+
+                // শুধুমাত্র টাকা বাড়লে (জমা হলে) পুল বাড়বে। মাইনাস হলে পুল কমবে না!
+                if (currentWallet > prev.lastWallet) {
+                    const added = calcSub(currentWallet, prev.lastWallet);
+                    newPool = calcAdd(newPool, added);
+                } else if (currentDaily > prev.lastDaily) {
+                    const added = calcSub(currentDaily, prev.lastDaily);
+                    newPool = calcAdd(newPool, added);
+                }
+
+                // নিশ্চিত করা হচ্ছে যে নতুন পুল অন্তত বর্তমান জমার চেয়ে কম নয়
+                newPool = Math.max(newPool, currentWallet, currentDaily, dbPool);
+
+                if (prev.lastWallet !== currentWallet || prev.lastDaily !== currentDaily || prev.pool !== newPool) {
+                    tracker[keyPhone] = {
+                        lastWallet: currentWallet,
+                        lastDaily: currentDaily,
+                        pool: newPool
+                    };
+                    trackerChanged = true;
+                }
+
+                // Firebase-এ আপডেট করে রাখা যাতে অ্যাপ থেকে বের হয়ে আবার ঢুকলেও ঘর হারায় না
+                if (newPool > dbPool) {
+                    dbUpdates[`${keyPhone}/totalDepositedPool`] = newPool;
+                    dbUpdates[`${keyPhone}/weeklyQuotaPool`] = newPool;
+                    m.totalDepositedPool = newPool;
+                    m.weeklyQuotaPool = newPool;
+                }
+            });
+
+            if (trackerChanged) saveDepositTrackerMap(tracker);
+            if (Object.keys(dbUpdates).length > 0) {
+                db.ref('tanSamity/approvedMembers').update(dbUpdates).catch(() => {});
+            }
+        }
+
+        function getMemberEffectiveDepositAmount(memberObj) {
+            if (!memberObj) return 0;
+            const keyPhone = memberObj.phone || "";
+            const tracker = loadDepositTrackerMap();
+            const trackedPool = (keyPhone && tracker[keyPhone]) ? roundMoneyCalc(tracker[keyPhone].pool || 0) : 0;
+            const dbPool = roundMoneyCalc(memberObj.totalDepositedPool ?? memberObj.weeklyQuotaPool ?? 0);
+            const walletNow = Math.max(0, roundMoneyCalc(memberObj.weeklyPaid ?? 0));
+            const dailyNow = Math.max(0, roundMoneyCalc(memberObj.dailyDrawPaid ?? 0));
+            return Math.max(0, trackedPool, dbPool, walletNow, dailyNow);
+        }
+
         function computeMemberWeekQuotaSlots(memberObj) {
             const nowDate = getServerAlignedDate();
             const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
@@ -1392,7 +1417,7 @@
                 startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
             }
 
-            const quota = getRequiredDrawQuota();
+            const quota = getRequiredDrawQuota(); // এডমিন থেকে নির্ধারিত টাকা (ডিফল্ট ২০০)
             const totalDepositedEver = getMemberEffectiveDepositAmount(memberObj);
             const completedSlotsCount = Math.floor(totalDepositedEver / quota);
 
@@ -1455,7 +1480,7 @@
         function renderSevenDaysGridHTML(memberOrWallet) {
             const memberObj = typeof memberOrWallet === "object" && memberOrWallet !== null
                 ? memberOrWallet
-                : { totalDepositedPool: memberOrWallet };
+                : { weeklyPaid: memberOrWallet };
             const allSlots = computeMemberWeekQuotaSlots(memberObj);
 
             const dueSlots = allSlots.filter((s) => s.isDueDay);
@@ -1986,8 +2011,8 @@
 
         db.ref('tanSamity/approvedMembers').on('value', (snap) => {
             samityApprovedMembers = snap.val() || {};
-            // মাইনাস করলে পেছাবে না, প্লাস করলে আগাবে — এই লজিক সিঙ্ক করা হচ্ছে
-            syncMonotonicDepositPools(samityApprovedMembers);
+            // নতুন ডাটা আসার সাথে সাথেই হাই-ওয়াটার মার্ক পুল সিঙ্ক করে নিন
+            syncAndPersistDepositPools(samityApprovedMembers);
             renderSamityMembersList();
             renderDualPaymentLists();
             renderPublicCashiersBalanceBar();
