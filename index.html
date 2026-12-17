@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>চন্দ্রিমা যুব উন্নয়ন টান সমিতি - বাইক রাইডার সিরিয়াল ও চ্যাট সিস্টেম</title>
-  
+
     <!-- PWA / App Icon & Manifest Link -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#4f46e5">
@@ -13,18 +13,18 @@
     <link rel="icon" type="image/png" href="./app-icon.png">
     <link rel="apple-touch-icon" href="./app-icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Firebase SDK v9 Compat (Database + Auth) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
     <style>
         :root {
-            --primary: #4f46e5;
-            --secondary: #0ea5e9;
-            --success: #10b981;
+            --primary: #7c3aed;
+            --secondary: #38bdf8;
+            --success: #16a34a;
             --warning: #f59e0b;
-            --danger: #ef4444;
+            --danger: #e11d48;
             --dark: #0f172a;
         }
         * {
@@ -35,7 +35,7 @@
             -webkit-tap-highlight-color: transparent;
         }
         body {
-            background: linear-gradient(135deg, #e0e7ff 0%, #f0f9ff 50%, #ecfdf5 100%);
+            background: linear-gradient(135deg, #f5d0fe 0%, #dbeafe 35%, #dcfce7 68%, #fff1f2 100%);
             color: var(--dark);
             min-height: 100vh;
             padding-bottom: 20px;
@@ -208,18 +208,87 @@
             color: #fff;
             box-shadow: 0 3px 10px rgba(0,0,0,0.15);
         }
-        .notice-card {
-            background: linear-gradient(to right, #fffbeb, #fef3c7);
-            border: 1px solid #fcd34d;
-            border-left: 4px solid #f59e0b;
+        .digital-monitor-container {
+            background: #0f172a;
+            border: 2px solid #38bdf8;
             border-radius: 10px;
-            padding: 8px 12px;
+            padding: 5px 6px;
             margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
         }
+        .digital-monitor-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #38bdf8;
+            text-align: center;
+            margin-bottom: 4px;
+            letter-spacing: 0.4px;
+        }
+        .marquee-wrapper {
+            display: flex;
+            overflow: hidden;
+            width: 100%;
+        }
+        .marquee-track {
+            display: flex;
+            gap: 8px;
+            will-change: transform;
+            animation: scrollMarquee 24s linear infinite;
+        }
+        .marquee-wrapper:hover .marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes scrollMarquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .monitor-person-card {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+            width: 102px;
+            text-align: center;
+        }
+        .monitor-full-img {
+            width: 100%;
+            height: 76px;
+            object-fit: cover;
+            object-position: top center;
+            background: #fff;
+        }
+        .monitor-card-footer {
+            padding: 4px 3px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.55);
+        }
+        .monitor-person-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.15;
+        }
+        .monitor-person-role {
+            font-size: 9.5px;
+            font-weight: 600;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.18);
+            padding: 1px 4px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 2px;
+            line-height: 1.1;
+        }
+        .notice-card { background: linear-gradient(to right, #fffbeb, #fef3c7); border: 1px solid #fcd34d; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .notice-content { flex: 1; }
         .notice-header { font-weight: 700; color: #b45309; font-size: 13px; }
         .notice-img { width: 55px; height: 55px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 1px solid #f59e0b; flex-shrink: 0; }
@@ -410,30 +479,6 @@
             0% { transform: scale(0.2); }
             100% { transform: scale(1); }
         }
-        .spectator-eye-bar {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(56, 189, 248, 0.5);
-            padding: 4px 12px;
-            border-radius: 20px;
-            margin-top: 4px;
-            color: #e0f2fe;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .blinking-eye-icon {
-            display: inline-block;
-            font-size: 15px;
-            animation: eyeBlinkAnim 2.6s infinite ease-in-out;
-            transform-origin: center;
-        }
-        @keyframes eyeBlinkAnim {
-            0%, 42%, 58%, 100% { transform: scaleY(1); opacity: 1; }
-            50% { transform: scaleY(0.1); opacity: 0.4; }
-        }
         .unified-action-row {
             display: flex;
             align-items: stretch;
@@ -464,7 +509,6 @@
             color: #065f46;
             cursor: pointer;
         }
-        .mini-wa-strip:active { transform: scale(0.98); }
         .samity-status-bar {
             background: #fffbeb;
             border: 1px solid #fcd34d;
@@ -477,6 +521,41 @@
             font-size: 11px;
             color: #78350f;
             font-weight: 600;
+        }
+        .cashier-public-marquee-box {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            border: 1.5px solid #38bdf8;
+            border-radius: 9px;
+            padding: 6px 8px;
+            margin-bottom: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.5);
+        }
+        .cashier-public-pills-wrap {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: thin;
+        }
+        .cashier-public-pill {
+            flex-shrink: 0;
+            background: rgba(14, 165, 233, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            border-radius: 7px;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ffffff;
+            font-size: 11px;
+        }
+        .cashier-public-pill img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #fde047;
         }
         .seven-days-grid {
             display: grid;
@@ -506,11 +585,6 @@
             color: #ffffff;
             text-shadow: 0 1px 2px rgba(0,0,0,0.85);
             font-weight: 700;
-        }
-        .day-box.unpaid {
-            background: #ef4444;
-            border-color: #b91c1c;
-            color: #ffffff;
         }
         .day-box.is-today { box-shadow: 0 0 0 2px #2563eb; }
         .member-item-card {
@@ -564,10 +638,6 @@
             transition: all 0.12s ease;
             user-select: none;
         }
-        .samity-3d-tab:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #1e0538, 0 2px 4px rgba(0, 0, 0, 0.3);
-        }
         .samity-3d-tab.active {
             background: linear-gradient(180deg, #9333ea 0%, #7e22ce 55%, #581c87 100%);
             color: #fde047;
@@ -598,6 +668,24 @@
         .history-card-header h3 { font-size: 13px; color: #dc2626; display: flex; align-items: center; gap: 6px; font-weight: 700; }
         .history-dropdown-content { display: none; padding: 8px 10px; max-height: 180px; overflow-y: auto; background: #fafafa; border-top: 1px solid #fecdd3; }
         .history-item { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .admin-pay-card {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-pay-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            flex-shrink: 0;
+        }
         .extra-id-slot-card {
             background: #f0fdf4;
             border: 1px solid #86efac;
@@ -655,8 +743,7 @@
                 </div>
             </div>
             <div style="display: flex; gap: 5px; flex-shrink: 0;">
-                <button id="btnPwaInstall" class="btn btn-success btn-xs" style="display: none;" onclick="triggerPwaInstall()">⬇️ ইনস্টল</button>
-                <a href="./app.apk" download="Chandrima_Yuba_Unnayan.apk" class="btn btn-warning btn-xs" style="text-decoration: none;" onclick="handleApkDownloadClick(event)">📥 APK ডাউনলোড</a>
+                <button id="btnPwaInstall" class="btn btn-success btn-xs" style="display: none;" onclick="triggerPwaInstall()">📲 ইনস্টল</button>
             </div>
         </div>
 
@@ -664,6 +751,14 @@
             <h4 id="alarmTitle">🚨 আপনার সিরিয়াল চলে এসেছে!</h4>
             <p id="alarmDesc" style="font-size: 12px; margin: 3px 0 8px;">দয়া করে প্রস্তুত হন। (২০ সেকেন্ড পরে নিজে থেকেই বন্ধ হবে)</p>
             <button class="btn btn-warning btn-xs" onclick="stopMyAlarm()">🔕 এখনই অ্যালার্ম বন্ধ করুন</button>
+        </div>
+
+        <!-- ডিজিটাল মনিটর মারকিউ -->
+        <div class="digital-monitor-container" id="digitalMonitorWrapper">
+            <div class="digital-monitor-title">🌟 ডিজিটাল মনিটর 🌟</div>
+            <div class="marquee-wrapper">
+                <div class="marquee-track" id="digitalMonitorTrack"></div>
+            </div>
         </div>
 
         <!-- NOTICE BOARD -->
@@ -700,6 +795,7 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="yellow-wheel-box" id="yellowWheelBox">
                         <div class="wheel-stage-container">
                             <div class="wheel-outer-rim">
@@ -717,10 +813,6 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="spectator-eye-bar" id="spectatorEyeIndicator">
-                            <span class="blinking-eye-icon">👁️</span>
-                            <span id="liveViewerCountText">লাইভ দর্শক দেখছেন</span>
                         </div>
                     </div>
                 </div>
@@ -767,11 +859,25 @@
                         <span>🎯 খেলা সম্পন্ন: <strong id="cntCompletedGames">০</strong> | বাকি: <strong id="cntRemainingGames">০</strong></span>
                         <span>👥 মোট সদস্য: <span id="cntTotalMembers">০</span> (বিজয়ী: <span id="cntWinners" style="color:var(--primary);">০</span>)</span>
                     </div>
+
+                    <!-- আড়াআড়ি সঞ্চয় ফান্ড হিসাব প্যানেল -->
+                    <div id="publicCashiersBalanceBar" class="cashier-public-marquee-box">
+                        <div id="publicTotalSavingsFundBox" style="text-align:center; font-size:11px; font-weight:700; color:#fde047; background:rgba(15,23,42,0.7); border:1px solid #38bdf8; border-radius:6px; padding:3px 8px; margin-bottom:5px;">
+                            📦 টোটাল সঞ্চয় ফান্ড: ৳০
+                        </div>
+                        <div class="cashier-public-pills-wrap" id="publicCashiersPillsList" style="animation: none;">
+                            <div id="publicSavingsMarqueeTrack" style="display:flex; gap:8px; will-change:transform; animation: scrollMarquee 28s linear infinite;">
+                                <span style="font-size: 11px; color: #cbd5e1;">লোড হচ্ছে...</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="samity-3d-tabs">
                         <div class="samity-3d-tab active" id="tabSamityMembers" onclick="switchSamityTab('members')">👥 সদস্য ও হিসাব</div>
                         <div class="samity-3d-tab" id="tabSamityPay" onclick="switchSamityPayTab()">💸 টাকা পাঠান</div>
                         <div class="samity-3d-tab" id="tabSamityReg" onclick="switchSamityRegTab()">📝 সমিতি রেজিঃ</div>
                     </div>
+
                     <div id="samityMembersSection">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <span style="font-size: 12px; font-weight: 700; color: #1e293b;">অনুমোদিত সদস্যবৃন্দ (<span id="samityTotalMembersCount">0</span> জন)</span>
@@ -781,11 +887,17 @@
                             <p style="font-size: 12px; color: #64748b; text-align: center; padding: 10px;">লোড হচ্ছে...</p>
                         </div>
                     </div>
+
                     <div id="samityPaySection" style="display: none;">
+                        <p style="font-size: 11px; color: #475569; margin-bottom: 8px;">
+                            টাকা পাঠানোর জন্য নিচে নির্ধারিত তথ্য দেওয়া হলো। টাকা পাঠানোর পর নিচের ফর্ম পূরণ করুন:
+                        </p>
+                        <div id="cashierPaymentCardContainer" style="margin-bottom: 10px;"></div>
                         <div id="userOwnedIdsSelectorWrap" style="display: none; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 7px; margin-bottom: 8px;">
                             <label class="form-label" style="color: #1e40af;">🔖 আপনার অনুমোদিত আইডি/নাম সিলেক্ট করুন (কোন আইডির টাকা পাঠাচ্ছেন):</label>
                             <select id="samityUserOwnedIdSelect" class="form-control" onchange="onSelectOwnedIdForPayment()"></select>
                         </div>
+
                         <div class="form-group">
                             <label class="form-label">কার অ্যাকাউন্টে টাকা জমা হবে? (আপনার রেজিস্টার্ড ফোন নম্বর দিন)</label>
                             <div style="display: flex; gap: 6px;">
@@ -802,9 +914,15 @@
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
                             <div>
+                                <label class="form-label">কোন অ্যাকাউন্টে পাঠিয়েছেন?</label>
+                                <select id="samitySelectedCashierId" class="form-control"></select>
+                            </div>
+                            <div>
                                 <label class="form-label">টাকার পরিমাণ (৳)</label>
                                 <input type="number" id="samityPayAmount" class="form-control" placeholder="২০০">
                             </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 6px; margin-bottom: 8px;">
                             <div>
                                 <label class="form-label">পেমেন্ট মাধ্যম মার্ক করুন</label>
                                 <select id="samityPaymentMethod" class="form-control" onchange="toggleSenderPhoneInput()">
@@ -813,18 +931,19 @@
                                     <option value="Cash">💵 হাতে ক্যাশ (Cash)</option>
                                 </select>
                             </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" id="senderPhoneLabel">যে বিকাশ/নগদ নাম্বার থেকে পাঠিয়েছেন</label>
-                            <input type="tel" id="samitySenderPhone" class="form-control" placeholder="018XXXXXXXX">
+                            <div>
+                                <label class="form-label" id="senderPhoneLabel">যে বিকাশ/নগদ নাম্বার থেকে পাঠিয়েছেন</label>
+                                <input type="tel" id="samitySenderPhone" class="form-control" placeholder="018XXXXXXXX">
+                            </div>
                         </div>
                         <div class="form-group">
                             <label class="form-label">পেমেন্টের স্ক্রিনশট বা ছবি (যদি থাকে)</label>
                             <input type="file" id="samityPaySlipPhoto" accept="image/*" class="form-control" style="padding: 4px;">
                         </div>
-                        <button class="btn btn-warning btn-block" onclick="submitSamityPayment()">📤 পেমেন্ট রিকোয়েস্ট পাঠান</button>
+                        <button class="btn btn-warning btn-block" onclick="submitSamityPayment()">📤 ছবির সাথে রিকোয়েস্ট পাঠান</button>
                         <div id="samityRecentRequests" style="margin-top: 8px; font-size: 11px; color: #334155;"></div>
                     </div>
+
                     <div id="samityRegSection" style="display: none;">
                         <p id="samityRegNoticeText" style="font-size: 11px; color: #92400e; margin-bottom: 6px; font-weight: 600;">
                             * এটি শুধুমাত্র "চন্দ্রিমা বাইকার টান সমিতি"-এর জন্য আলাদা রেজিস্ট্রেশন।
@@ -887,6 +1006,7 @@
                         <button id="btnRegSubmit" class="btn btn-success btn-block" style="display: none;" onclick="registerNewRider()">💾 রাইডার রেজিস্ট্রেশন</button>
                     </div>
                 </div>
+
                 <div class="box-card box-manual">
                     <div>
                         <div class="box-title" style="color: #047857;">✍️ ম্যানুয়াল এন্ট্রি</div>
@@ -920,7 +1040,7 @@
             <div class="history-card-box">
                 <div class="history-card-header" onclick="toggleHistoryDropdown()">
                     <h3>
-                        <span style="background: #dc2626; color: white; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px;">✂️</span> 
+                        <span style="background: #dc2626; color: white; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px;">✂️</span>
                         কে কার সিরিয়াল কেটেছে (২৪ ঘণ্টার হিস্ট্রি)
                     </h3>
                     <span id="historyToggleArrow" style="font-size: 13px; font-weight: 700; color: #dc2626;">▼ খুলুন</span>
@@ -933,8 +1053,10 @@
     </div>
 
     <script>
-        const FIVE_MINUTES_MS = 5 * 60 * 1000;
+        const ONE_MINUTE_MS = 1 * 60 * 1000;
+        const OFFICIAL_WINNER_LOCK_MS = ONE_MINUTE_MS;
         const THIRTY_SECONDS_MS = 30 * 1000;
+
         function roundMoneyCalc(val) {
             const num = Number(val);
             if (!isFinite(num)) return 0;
@@ -963,6 +1085,7 @@
         function safeStorageSet(key, val) {
             try { localStorage.setItem(key, val); } catch (e) {}
         }
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./serviceworker.js').then((reg) => {
@@ -970,17 +1093,20 @@
                 }).catch(() => {});
             });
         }
+
         function isAppOrInstalledUser() {
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             const isInstalledFlag = safeStorageGet("pwaInstalledByUser") === "true";
-            const isAndroidWebView = /Android/i.test(navigator.userAgent) && /(wv|WebView)/i.test(navigator.userAgent);
-            return isStandalone || isInstalledFlag || isAndroidWebView;
+            return isStandalone || isInstalledFlag;
         }
         function updateInstallBarVisibility() {
             const bar = document.getElementById("appInstallBannerBar");
             if (!bar) return;
             bar.style.display = isAppOrInstalledUser() ? "none" : "flex";
+            const installBtn = document.getElementById("btnPwaInstall");
+            if (installBtn) installBtn.style.display = isAppOrInstalledUser() ? "none" : "inline-flex";
         }
+
         let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -992,6 +1118,12 @@
             safeStorageSet("pwaInstalledByUser", "true");
             updateInstallBarVisibility();
         });
+        if (window.matchMedia) {
+            const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+            if (standaloneQuery.addEventListener) standaloneQuery.addEventListener('change', updateInstallBarVisibility);
+            else if (standaloneQuery.addListener) standaloneQuery.addListener(updateInstallBarVisibility);
+        }
+
         async function triggerPwaInstall() {
             if (!deferredPrompt) {
                 showToast("📲 ব্রাউজারের ৩-ডট (⋮) মেনু থেকে 'Add to Home screen' বা 'Install app'-এ টাচ করুন।", "info");
@@ -1006,11 +1138,7 @@
                 showToast("✅ অ্যাপটি ফোনে ইনস্টল হচ্ছে...", "success");
             }
         }
-        function handleApkDownloadClick() {
-            safeStorageSet("pwaInstalledByUser", "true");
-            setTimeout(() => { updateInstallBarVisibility(); }, 800);
-            showToast("📥 APK ফাইল ডাউনলোড শুরু হচ্ছে...", "info");
-        }
+
         const WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/GsNmqRKEp38Gf2qNr1wcQe?s=cl&p=a&iam=2";
         function openWhatsAppGroupSafely() {
             showToast("📞 WhatsApp গ্রুপে নিয়ে যাওয়া হচ্ছে...", "info");
@@ -1024,6 +1152,7 @@
                 if (!win) window.location.href = WHATSAPP_GROUP_LINK;
             }
         }
+
         let toastTimeout = null;
         function showToast(msg, type = 'info') {
             const toast = document.getElementById("customToast");
@@ -1050,6 +1179,12 @@
         const db = firebase.database();
 
         let userLat = null, userLng = null;
+        let standLeadersData = {
+            chiefName: "সেট করা নেই", chiefPhoto: "https://via.placeholder.com/80?text=উপদেষ্টা",
+            presName: "সেট করা নেই", presPhoto: "https://via.placeholder.com/80?text=সভাপতি",
+            vpName: "সেট করা নেই", vpPhoto: "https://via.placeholder.com/80?text=সহ-সভাপতি",
+            secName: "সেট করা নেই", secPhoto: "https://via.placeholder.com/80?text=সম্পাদক"
+        };
         let standSettings = { name: "চন্দ্রিমা বাইক স্ট্যান্ড", lat: null, lng: null };
         let registeredRiders = {};
         let activeSerials = {};
@@ -1074,7 +1209,6 @@
             memberIdQuotas: {}
         };
         let samityAllowedStatus = {};
-        let liveUserLocations = {};
         let liveSpinState = null;
         let lastHandledSpinId = "";
         let expandedSamityMemberPhone = null;
@@ -1115,13 +1249,13 @@
         function getActiveOfficialWinnerHoldRemainingMs() {
             const now = Date.now() + serverTimeOffsetMs;
             const lastWinTs = Number(samityConfig.lastOfficialWinnerTimestamp || 0);
-            if (lastWinTs > 0 && (now - lastWinTs) < FIVE_MINUTES_MS) {
-                return FIVE_MINUTES_MS - (now - lastWinTs);
+            if (lastWinTs > 0 && (now - lastWinTs) < OFFICIAL_WINNER_LOCK_MS) {
+                return OFFICIAL_WINNER_LOCK_MS - (now - lastWinTs);
             }
             if (liveSpinState && liveSpinState.isOfficial === true && liveSpinState.winner) {
                 const endTs = Number(liveSpinState.startedAt || 0) + Number(liveSpinState.duration || 25000);
-                if (now >= endTs && (now - endTs) < FIVE_MINUTES_MS) {
-                    return FIVE_MINUTES_MS - (now - endTs);
+                if (now >= endTs && (now - endTs) < OFFICIAL_WINNER_LOCK_MS) {
+                    return OFFICIAL_WINNER_LOCK_MS - (now - endTs);
                 }
             }
             return 0;
@@ -1216,11 +1350,28 @@
                 startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
             }
             const quota = getRequiredDrawQuota();
-            const totalDepositedEver = Math.max(
-                0,
-                roundMoneyCalc(memberObj?.totalDepositedPool ?? memberObj?.weeklyQuotaPool ?? memberObj?.dailyDrawPaid ?? 0)
-            );
-            const fullButtonsCount = Math.floor(totalDepositedEver / quota);
+            const candidates = [
+                roundMoneyCalc(memberObj?.totalDepositedEver ?? 0),
+                roundMoneyCalc(memberObj?.totalDepositedPool ?? 0),
+                roundMoneyCalc(memberObj?.weeklyQuotaPool ?? 0),
+                roundMoneyCalc(memberObj?.dailyDrawPaid ?? 0),
+                roundMoneyCalc(memberObj?.weeklyPaid ?? 0),
+                roundMoneyCalc(memberObj?.maxLockedDepositPool ?? 0)
+            ];
+            let totalDepositedOnly = Math.max(0, ...candidates);
+
+            if (memberObj?.phone) {
+                try {
+                    const lastLocked = roundMoneyCalc(safeStorageGet("lockedDepositPool_" + memberObj.phone, "0"));
+                    if (lastLocked > totalDepositedOnly) {
+                        totalDepositedOnly = lastLocked;
+                    } else if (totalDepositedOnly > lastLocked) {
+                        safeStorageSet("lockedDepositPool_" + memberObj.phone, String(totalDepositedOnly));
+                    }
+                } catch (e) {}
+            }
+
+            const fullButtonsCount = Math.floor(totalDepositedOnly / quota);
             const diffDaysFromStart = Math.max(0, Math.round((todayMidnight.getTime() - startAnchor.getTime()) / 86400000));
             const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + 2);
             const drawDayMode = samityConfig?.drawDay || "Daily";
@@ -1247,7 +1398,7 @@
                     isToday: dKey === todayKey
                 });
             }
-            let pool = totalDepositedEver;
+            let pool = totalDepositedOnly;
             for (let i = 0; i < slots.length; i++) {
                 if (pool <= 0) break;
                 if (!slots[i].isDueDay) continue;
@@ -1301,6 +1452,7 @@
                 if (!m || m.isWinner) return;
                 const rootPhone = m.ownerPhone || kPhone;
                 const isAllowed = samityAllowedStatus[kPhone] === true || samityAllowedStatus[rootPhone] === true;
+                const isPaid = isMemberPaidForCurrentDraw(m);
                 list.push({
                     keyPhone: kPhone,
                     rootPhone,
@@ -1309,7 +1461,7 @@
                     weeklyPaid: roundMoneyCalc(m.weeklyPaid || 0),
                     dailyDrawPaid: roundMoneyCalc(m.dailyDrawPaid || 0),
                     isAllowed,
-                    isPaid: isMemberPaidForCurrentDraw(m)
+                    isPaid
                 });
             });
             return list;
@@ -1420,6 +1572,19 @@
             const geoOpts = { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 };
             navigator.geolocation.getCurrentPosition(pushLoc, () => {}, geoOpts);
             navigator.geolocation.watchPosition(pushLoc, () => {}, geoOpts);
+            setInterval(() => {
+                if (navigator.geolocation && navigator.onLine !== false) {
+                    navigator.geolocation.getCurrentPosition(pushLoc, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 });
+                }
+            }, 25000);
+            document.addEventListener("visibilitychange", () => {
+                if (navigator.geolocation && navigator.onLine !== false) {
+                    navigator.geolocation.getCurrentPosition(pushLoc, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
+                }
+            });
+            window.addEventListener("online", () => {
+                pushCurrentUserLocationToFirebase();
+            });
         }
         function enterMainApp() {
             try {
@@ -1436,6 +1601,8 @@
             updateInstallBarVisibility();
             if (myLocalRiderName) document.getElementById("loginPhone").value = myLocalRiderName;
             renderLockedSamityAccountUI();
+            renderDigitalMonitorMarquee();
+            renderPublicCashiersBalanceBar();
             updateSamityRegistrationStatusUI();
             applyLotteryAndSerialVisibility();
             drawWheel(0);
@@ -1444,7 +1611,84 @@
         window.addEventListener("DOMContentLoaded", () => {
             updateInstallBarVisibility();
         });
-
+        function renderDigitalMonitorMarquee() {
+            const track = document.getElementById("digitalMonitorTrack");
+            if (!track) return;
+            const peopleList = [
+                { name: standLeadersData.chiefName, role: "প্রধান উপদেষ্টা", photo: standLeadersData.chiefPhoto },
+                { name: standLeadersData.presName, role: "সভাপতি", photo: standLeadersData.presPhoto },
+                { name: standLeadersData.vpName, role: "সহ-সভাপতি", photo: standLeadersData.vpPhoto },
+                { name: standLeadersData.secName, role: "সাংগঠনিক সম্পাদক", photo: standLeadersData.secPhoto }
+            ];
+            const fullLoopList = [...peopleList, ...peopleList];
+            track.innerHTML = fullLoopList.map(p => `
+                <div class="monitor-person-card">
+                    <img src="${p.photo}" class="monitor-full-img" alt="${p.name}">
+                    <div class="monitor-card-footer">
+                        <div class="monitor-person-name">${p.name}</div>
+                        <div class="monitor-person-role">${p.role}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function renderPublicCashiersBalanceBar() {
+            const listEl = document.getElementById("publicCashiersPillsList");
+            const trackEl = document.getElementById("publicSavingsMarqueeTrack");
+            const totalBox = document.getElementById("publicTotalSavingsFundBox");
+            if (!listEl) return;
+            const members = Object.values(samityApprovedMembers || {});
+            let totalSavings = 0;
+            let cardsHtml = "";
+            members.forEach((m) => {
+                const sav = roundMoneyCalc(m.savingsBalance || 0);
+                totalSavings = calcAdd(totalSavings, sav);
+                cardsHtml += `
+                    <div class="cashier-public-pill" style="min-width:118px;">
+                        <img src="${m.photo || 'https://via.placeholder.com/30'}" alt="${m.name || ''}">
+                        <div>
+                            <div style="font-size: 10.5px; font-weight: 700; color: #e0f2fe; line-height: 1.15; max-width:80px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.name || 'সদস্য'}</div>
+                            <div style="font-size: 11.5px; font-weight: 700; color: ${sav < 0 ? '#fca5a5' : '#4ade80'}; line-height: 1.15;">সঞ্চয়: ${formatSignedMoneyText(sav)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            if (!cardsHtml) {
+                cardsHtml = `<span style="font-size: 11px; color: #cbd5e1;">এখনো কোনো সদস্যের সঞ্চয় জমা নেই।</span>`;
+            }
+            const doubleHtml = cardsHtml + cardsHtml;
+            if (trackEl) {
+                trackEl.innerHTML = doubleHtml;
+            } else {
+                listEl.innerHTML = `<div id="publicSavingsMarqueeTrack" style="display:flex; gap:8px; will-change:transform; animation: scrollMarquee 28s linear infinite;">${doubleHtml}</div>`;
+            }
+            if (totalBox) {
+                totalBox.innerHTML = `📦 টোটাল সঞ্চয় ফান্ড: ${formatSignedMoneyText(totalSavings)}`;
+            }
+        }
+        function renderUserOwnedIdsForPayment() {
+            const wrap = document.getElementById("userOwnedIdsSelectorWrap");
+            const sel = document.getElementById("samityUserOwnedIdSelect");
+            if (!wrap || !sel) return;
+            const basePhone = myLockedSamityPhone || safeStorageGet("lastSamityRegPhone", "");
+            const owned = getAllOwnedMemberEntries(basePhone);
+            if (owned.length > 1) {
+                wrap.style.display = "block";
+                sel.innerHTML = owned.map((o, i) => `<option value="${o.keyPhone}">আইডি #${i + 1}: ${o.name} (${o.keyPhone}) - ওয়ালেট ${formatSignedMoneyText(o.weeklyPaid || 0)}</option>`).join('');
+                const curTarget = document.getElementById("samityTargetPhone").value.trim();
+                if (!curTarget) {
+                    document.getElementById("samityTargetPhone").value = owned[0].keyPhone;
+                    autoCheckSamityMember(false);
+                }
+            } else {
+                wrap.style.display = "none";
+            }
+        }
+        function onSelectOwnedIdForPayment() {
+            const sel = document.getElementById("samityUserOwnedIdSelect");
+            if (!sel || !sel.value) return;
+            document.getElementById("samityTargetPhone").value = sel.value;
+            autoCheckSamityMember(false);
+        }
         function applyLotteryAndSerialVisibility() {
             const isLocked = samityConfig.isLotteryCardLocked !== false;
             const bodyContainer = document.getElementById("samityBodyContainer");
@@ -1471,15 +1715,18 @@
             const bodyContainer = document.getElementById("samityBodyContainer");
             const serialWrapper = document.getElementById("rideSerialMainWrapper");
             const nonWheelExtras = document.getElementById("samityNonWheelExtras");
+            const monitorWrap = document.getElementById("digitalMonitorWrapper");
             const noticeWrap = document.getElementById("noticeBoardWrapper");
             const postWinHold = isOfficialWinnerMonitorHoldActive();
             if (inSchedule || postWinHold) {
                 if (bodyContainer) bodyContainer.style.display = "block";
                 if (serialWrapper) serialWrapper.style.display = "none";
                 if (nonWheelExtras) nonWheelExtras.style.display = "none";
+                if (monitorWrap) monitorWrap.style.display = "none";
                 if (noticeWrap) noticeWrap.style.display = "none";
             } else {
                 if (nonWheelExtras) nonWheelExtras.style.display = "block";
+                if (monitorWrap) monitorWrap.style.display = "block";
                 if (noticeWrap) noticeWrap.style.display = "flex";
                 if (isLocked && bodyContainer && bodyContainer.style.display === "block") {
                     if (serialWrapper) serialWrapper.style.display = "none";
@@ -1516,7 +1763,18 @@
                 arrow.innerText = "▲ বন্ধ করুন";
             }
         }
-
+        let lastAutoCleanupRun = 0;
+        function runAutoDatabaseCleanup() {
+            const now = Date.now();
+            if (now - lastAutoCleanupRun < 60000) return;
+            lastAutoCleanupRun = now;
+            const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+            Object.entries(samityPendingPayments).forEach(([key, item]) => {
+                if (item && item.timestamp && (now - item.timestamp >= SEVEN_DAYS_MS)) {
+                    db.ref('tanSamity/pendingPayments/' + key).remove().catch(() => {});
+                }
+            });
+        }
         function updateLiveClock() {
             const now = getServerAlignedDate();
             document.getElementById("liveClock").innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
@@ -1527,6 +1785,7 @@
             evaluateWheelAndActionState();
             applyGameTimeWheelFocusMode();
             checkAutoFallbackOfficialDraw();
+            runAutoDatabaseCleanup();
         }
         setInterval(updateLiveClock, 1000); updateLiveClock();
 
@@ -1603,8 +1862,7 @@
             if (!standSettings.lat || !standSettings.lng) return true;
             if (!userLat || !userLng) return true;
             if (getDistanceMeters(userLat, userLng, standSettings.lat, standSettings.lng) > customMaxMeters) {
-                showToast(`🚫 আপনি স্ট্যান্ডের অনুমোদিত ${customMaxMeters} মিটার সীমানার বাইরে আছেন!`, "error");
-                return false;
+                showToast(`🚫 আপনি স্ট্যান্ডের অনুমোদিত ${customMaxMeters} মিটার সীমানার বাইরে আছেন!`, "error"); return false;
             }
             return true;
         }
@@ -1633,19 +1891,26 @@
             standSettings.lat = data.lat || null; standSettings.lng = data.lng || null;
             document.getElementById("displayStandName").innerText = standSettings.name;
             updateDistanceDisplay();
+            if (data.leaders) {
+                standLeadersData = {
+                    chiefName: data.leaders.chiefName || "সেট করা নেই",
+                    chiefPhoto: data.leaders.chiefPhoto || "https://via.placeholder.com/80?text=উপদেষ্টা",
+                    presName: data.leaders.presName || "সেট করা নেই",
+                    presPhoto: data.leaders.presPhoto || "https://via.placeholder.com/80?text=সভাপতি",
+                    vpName: data.leaders.vpName || "সেট করা নেই",
+                    vpPhoto: data.leaders.vpPhoto || "https://via.placeholder.com/80?text=সহ-সভাপতি",
+                    secName: data.leaders.secName || "সেট করা নেই",
+                    secPhoto: data.leaders.secPhoto || "https://via.placeholder.com/80?text=সম্পাদক"
+                };
+            }
             if (data.notice) {
                 document.getElementById("displayNoticeText").innerText = data.notice.text || "কোনো নতুন নোটিশ নেই।";
                 const nImg = document.getElementById("displayNoticeImg");
                 if (data.notice.photo) { nImg.src = data.notice.photo; nImg.style.display = "block"; }
                 else { nImg.style.display = "none"; }
             }
-        });
-
-        db.ref('liveUserLocations').on('value', (snap) => {
-            liveUserLocations = snap.val() || {};
-            const activeCount = Object.keys(liveUserLocations).length || Object.keys(samityApprovedMembers).length || 1;
-            const viewerEl = document.getElementById("liveViewerCountText");
-            if (viewerEl) viewerEl.innerText = `লাইভ দর্শক: ${activeCount} জন`;
+            renderPublicCashiersBalanceBar();
+            renderDigitalMonitorMarquee();
         });
 
         db.ref('tanSamity/config').on('value', (snap) => {
@@ -1682,6 +1947,7 @@
             samityApprovedMembers = snap.val() || {};
             renderSamityMembersList();
             renderDualPaymentLists();
+            renderPublicCashiersBalanceBar();
             updateSamityStatusBar();
             autoCheckSamityMember(false);
             renderLockedSamityAccountUI();
@@ -1714,7 +1980,7 @@
                 lastHandledSpinId = liveSpinState.spinId;
                 runSynchronizedWheelAnimation(liveSpinState);
             } else if (elapsed >= duration && liveSpinState.winner) {
-                const holdLimit = liveSpinState.isOfficial ? FIVE_MINUTES_MS : 12000;
+                const holdLimit = liveSpinState.isOfficial ? OFFICIAL_WINNER_LOCK_MS : 12000;
                 if (elapsed - duration < holdLimit) {
                     showWheelWinnerMonitor(liveSpinState.winner);
                     if (liveSpinState.isOfficial) {
@@ -1737,6 +2003,7 @@
         db.ref('tanSamity/pendingPayments').on('value', (snap) => {
             samityPendingPayments = snap.val() || {};
             renderSamityRecentRequests();
+            runAutoDatabaseCleanup();
         });
 
         db.ref('registeredRiders').on('value', (snap) => {
@@ -1779,29 +2046,18 @@
             let unpaidHtml = "", paidHtml = "";
             members.forEach(m => {
                 const isFullyPaid = isMemberPaidForCurrentDraw(m);
-                if (isFullyPaid) {
-                    paidHtml += `
-                        <div class="dual-list-item">
-                            <div style="display:flex; align-items:center; gap:6px; min-width:0; width:100%;">
-                                <img src="${m.photo || 'https://via.placeholder.com/30'}" style="width:26px; height:26px; border-radius:50%; object-fit:cover; flex-shrink:0; border:1px solid #22c55e;">
-                                <div style="min-width:0; flex:1;">
-                                    <strong style="color: #166534; font-size:11.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.name} ${m.isWinner ? '<span class="winner-badge" style="font-size:8px;">(বিজয়ী)</span>' : ''}</strong>
-                                </div>
+                const rowHtml = `
+                    <div class="dual-list-item">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0; width:100%;">
+                            <img src="${m.photo || 'https://via.placeholder.com/30'}" style="width:26px; height:26px; border-radius:50%; object-fit:cover; flex-shrink:0; border:1px solid ${isFullyPaid ? '#22c55e' : '#ef4444'};">
+                            <div style="min-width:0; flex:1;">
+                                <strong style="color: ${isFullyPaid ? '#166534' : '#991b1b'}; font-size:11.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.name} ${m.isWinner ? '<span class="winner-badge" style="font-size:8px;">(বিজয়ী)</span>' : ''}</strong>
                             </div>
                         </div>
-                    `;
-                } else {
-                    unpaidHtml += `
-                        <div class="dual-list-item">
-                            <div style="display:flex; align-items:center; gap:6px; min-width:0; width:100%;">
-                                <img src="${m.photo || 'https://via.placeholder.com/30'}" style="width:26px; height:26px; border-radius:50%; object-fit:cover; flex-shrink:0; border:1px solid #ef4444;">
-                                <div style="min-width:0; flex:1;">
-                                    <strong style="color: #991b1b; font-size:11.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.name} ${m.isWinner ? '<span class="winner-badge" style="font-size:8px;">(বিজয়ী)</span>' : ''}</strong>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
+                    </div>
+                `;
+                if (isFullyPaid) paidHtml += rowHtml;
+                else unpaidHtml += rowHtml;
             });
             unpaidContainer.innerHTML = unpaidHtml || `<div style="font-size: 10px; color: #64748b; text-align: center; padding: 6px;">সকলের পেমেন্ট সম্পন্ন!</div>`;
             paidContainer.innerHTML = paidHtml || `<div style="font-size: 10px; color: #64748b; text-align: center; padding: 6px;">কেউ নেই</div>`;
@@ -1983,12 +2239,11 @@
             const allAllowed = areAllActiveMembersAllowed();
             const isAllowed = myLockedSamityPhone && (samityAllowedStatus[myLockedSamityPhone] === true);
             const minsUntilStart = getMinutesUntilNextScheduleStart();
-
             if (winnerHoldActive) {
                 if (actionBtn) {
                     actionBtn.disabled = true;
                     actionBtn.className = "btn btn-dark";
-                    actionBtn.innerText = "🔒 বিজয়ী ঘোষণা চলছে (৫ মিঃ লক)";
+                    actionBtn.innerText = "🔒 বিজয়ী ঘোষণা চলছে (১ মিঃ লক)";
                 }
                 if (waInlineBtn) waInlineBtn.style.display = "none";
                 return;
@@ -2072,7 +2327,7 @@
 
         async function handleMainPermissionAndSpinButton() {
             if (isOfficialWinnerMonitorHoldActive()) {
-                showToast("🔒 বিজয়ী ঘোষণা চলাকালীন ৫ মিনিট স্পিন লক থাকবে!", "info");
+                showToast("🔒 বিজয়ী ঘোষণা চলাকালীন স্পিন লক থাকবে!", "info");
                 return;
             }
             const inSchedule = isWithinScheduleTime() && !isOfficialDrawCompletedForToday();
@@ -2100,7 +2355,7 @@
 
         function handleSpinTriggerClick() {
             if (isOfficialWinnerMonitorHoldActive()) {
-                showToast("🔒 বিজয়ী ঘোষণা চলাকালীন ৫ মিনিট স্পিন লক থাকবে!", "info");
+                showToast("🔒 বিজয়ী ঘোষণা চলাকালীন স্পিন লক থাকবে!", "info");
                 return;
             }
             triggerLiveWheelSpin();
@@ -2123,7 +2378,7 @@
                 return;
             }
             const sliceAngle = (2 * Math.PI) / activeEntries.length;
-            const sliceColors = ["#312e81", "#7f1d1d", "#064e3b", "#581c87", "#7c2d12", "#0369a1", "#831843"];
+            const sliceColors = ["#7c3aed", "#16a34a", "#e11d48", "#db2777", "#38bdf8", "#f59e0b", "#ffffff", "#2563eb", "#a855f7", "#0d9488", "#f472b6", "#facc15"];
             activeEntries.forEach((m, i) => {
                 const startAngle = angle + i * sliceAngle;
                 const endAngle = startAngle + sliceAngle;
@@ -2132,13 +2387,15 @@
                 ctx.closePath();
                 ctx.fillStyle = sliceColors[i % sliceColors.length];
                 ctx.fill();
-                ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.stroke();
+                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
                 ctx.save();
                 ctx.translate(centerX, centerY);
                 ctx.rotate(startAngle + sliceAngle / 2);
+
                 ctx.beginPath(); ctx.arc(radius - 18, 0, 8, 0, 2 * Math.PI);
                 ctx.fillStyle = m.isAllowed ? "#22c55e" : "#ef4444";
                 ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+
                 ctx.textAlign = "right";
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "bold 16px Hind Siliguri, sans-serif";
@@ -2152,13 +2409,15 @@
         async function triggerLiveWheelSpin() {
             if (isSpinningWheel) return;
             if (isOfficialWinnerMonitorHoldActive()) {
-                showToast("🔒 বিজয়ী ঘোষণা চলাকালীন ৫ মিনিট স্পিন লক থাকবে!", "info");
+                showToast("🔒 বিজয়ী ঘোষণা চলাকালীন স্পিন লক থাকবে!", "info");
                 return;
             }
             const inSchedule = isWithinScheduleTime() && !isOfficialDrawCompletedForToday();
-            if (inSchedule && !areAllActiveMembersAllowed()) {
-                showToast("🔒 অফিসিয়াল ড্র-এর জন্য ১০০% পারমিশন লাগবে!", "error");
-                return;
+            if (inSchedule) {
+                if (!areAllActiveMembersAllowed()) {
+                    showToast("🔒 অফিসিয়াল ড্র-এর জন্য ১০০% পারমিশন লাগবে!", "error");
+                    return;
+                }
             }
             const activeEntries = getWheelEligibleEntries();
             if (activeEntries.length === 0) { showToast("⚠️ খেলার যোগ্য কোনো সক্রিয় সদস্য নেই।", "error"); return; }
@@ -2168,7 +2427,10 @@
                     if (base.isWheelLocked === true || base.officialDrawCompletedForDate === getTodayDateKey()) {
                         return;
                     }
-                    return { ...base, isWheelLocked: true };
+                    return {
+                        ...base,
+                        isWheelLocked: true
+                    };
                 });
                 if (!lockTxn.committed) {
                     showToast("🔒 অফিসিয়াল ড্র ইতিমধ্যে শুরু হয়েছে!", "info");
@@ -2260,7 +2522,9 @@
             const liveMember = samityApprovedMembers[winner.phone];
             const isPaidNow = isMemberPaidForCurrentDraw(liveMember);
             if (!isPaidNow) {
-                await db.ref('tanSamity/config').update({ isWheelLocked: false });
+                await db.ref('tanSamity/config').update({
+                    isWheelLocked: false
+                });
                 showInsufficientBalanceWinnerMonitor(winner, requiredQuota);
                 playVoiceMessage(`সতর্কবার্তা! ${winner.name}, আপনার নির্ধারিত ${requiredQuota} টাকা পরিশোধ না থাকার কারণে বাতিল হলো। পরবর্তী বিজয়ীর জন্য আবার হুইল চালান!`, true);
                 showToast(`⚠️ ${winner.name}-এর টাকা পরিশোধ নেই! তাই বিজয়ী হননি, আবার স্পিন করুন।`, "error");
@@ -2296,7 +2560,7 @@
                 lastOfficialWinnerTimestamp: winNowTs,
                 lastOfficialWinnerName: winner.name,
                 lastOfficialWinnerPhoto: winner.photo || 'https://via.placeholder.com/90',
-                officialDrawCooldownUntil: winNowTs + FIVE_MINUTES_MS,
+                officialDrawCooldownUntil: winNowTs + OFFICIAL_WINNER_LOCK_MS,
                 officialDrawCompletedForDate: todayKey
             });
             await db.ref('tanSamity/allowedStatus').remove();
@@ -2304,7 +2568,7 @@
             showWheelWinnerMonitor(winner);
             lastWinnerVoiceAnnouncedAt = Date.now();
             speakWinnerCongratulationVoice(winner.name);
-            showToast(`🏆 অফিসিয়াল বিজয়ী: ${winner.name} (৫ মিনিট লক ও শুভেচ্ছা ঘোষণা চালু)`, "success");
+            showToast(`🏆 অফিসিয়াল বিজয়ী: ${winner.name} (১ মিনিট লক ও শুভেচ্ছা ঘোষণা চালু)`, "success");
             evaluateWheelAndActionState();
             applyGameTimeWheelFocusMode();
             setTimeout(() => {
@@ -2316,10 +2580,10 @@
 
         function showInsufficientBalanceWinnerMonitor(winner, requiredQuota) {
             const monitor = document.getElementById("wheelWinnerMonitor");
-            document.getElementById("winnerMonitorBadge").innerText = "⚠️ অযোগ্য (টাকা পরিশোধ নেই)";
+            document.getElementById("winnerMonitorBadge").innerText = "⚠️ টাকা পরিশোধ করেননি — বিজয়ী নন";
             document.getElementById("monitorWinnerImg").src = winner.photo || 'https://via.placeholder.com/90';
             document.getElementById("monitorWinnerName").innerText = winner.name;
-            document.getElementById("monitorWinnerSub").innerText = `নির্ধারিত ৳${requiredQuota} পরিশোধ না থাকায় বাতিল! আবার স্পিন দিন।`;
+            document.getElementById("monitorWinnerSub").innerText = `এই ব্যক্তি নির্ধারিত ৳${requiredQuota} টাকা পরিশোধ করেননি, তাই বিজয়ী ঘোষণা বাতিল। আবার নতুন করে স্পিন হবে।`;
             monitor.style.display = "flex";
         }
         function showWheelWinnerMonitor(winner) {
@@ -2368,31 +2632,6 @@
                 lbl.innerText = `যে ${method === "bKash" ? "বিকাশ" : "নগদ"} নাম্বার থেকে পাঠিয়েছেন`;
                 inp.placeholder = "018XXXXXXXX";
             }
-        }
-
-        function renderUserOwnedIdsForPayment() {
-            const wrap = document.getElementById("userOwnedIdsSelectorWrap");
-            const sel = document.getElementById("samityUserOwnedIdSelect");
-            if (!wrap || !sel) return;
-            const basePhone = myLockedSamityPhone || safeStorageGet("lastSamityRegPhone", "");
-            const owned = getAllOwnedMemberEntries(basePhone);
-            if (owned.length > 1) {
-                wrap.style.display = "block";
-                sel.innerHTML = owned.map((o, i) => `<option value="${o.keyPhone}">আইডি #${i + 1}: ${o.name} (${o.keyPhone}) - ওয়ালেট ${formatSignedMoneyText(o.weeklyPaid || 0)}</option>`).join('');
-                const curTarget = document.getElementById("samityTargetPhone").value.trim();
-                if (!curTarget) {
-                    document.getElementById("samityTargetPhone").value = owned[0].keyPhone;
-                    autoCheckSamityMember(false);
-                }
-            } else {
-                wrap.style.display = "none";
-            }
-        }
-        function onSelectOwnedIdForPayment() {
-            const sel = document.getElementById("samityUserOwnedIdSelect");
-            if (!sel || !sel.value) return;
-            document.getElementById("samityTargetPhone").value = sel.value;
-            autoCheckSamityMember(false);
         }
 
         function updateSamityRegSectionUI() {
@@ -2526,6 +2765,11 @@
             const allowedQuota = getMemberAllowedQuota(phone);
             const approvedList = getAllOwnedMemberEntries(phone);
             const pendingList = getAllOwnedPendingEntries(phone);
+            if (pendingList.length > 0 && !editingPendingSamityPhone) {
+                showToast("আপনার একটি আবেদন অনুমোদনের অপেক্ষায় আছে। অনুমোদন না হওয়া পর্যন্ত নতুন আবেদন করা যাবে না।", "error");
+                updateSamityRegistrationStatusUI();
+                return;
+            }
             const extraNameInputs = Array.from(document.querySelectorAll(".extra-sub-name"));
             const extraPhotoInputs = Array.from(document.querySelectorAll(".extra-sub-photo"));
             const extraEntriesToCreate = [];
@@ -2602,12 +2846,18 @@
             const ownedSel = document.getElementById("samityUserOwnedIdSelect");
             const typedPhone = document.getElementById("samityTargetPhone").value.trim();
             const targetKey = (ownedSel && ownedSel.offsetParent !== null && ownedSel.value) ? ownedSel.value : typedPhone;
+            const cashierId = document.getElementById("samitySelectedCashierId").value || "cashier1";
             const amount = roundMoneyCalc(document.getElementById("samityPayAmount").value);
             const paymentMethod = document.getElementById("samityPaymentMethod").value;
             const senderPhone = document.getElementById("samitySenderPhone").value.trim();
             const slipFile = document.getElementById("samityPaySlipPhoto").files[0];
             if (!targetKey || !samityApprovedMembers[targetKey]) {
                 showToast("⚠️ সঠিক সদস্যের নম্বর দিন!", "error"); return;
+            }
+            const alreadyPendingPayment = Object.values(samityPendingPayments || {}).some(p => p && p.targetPhone === targetKey && p.status === "pending");
+            if (alreadyPendingPayment) {
+                showToast("আগের পেমেন্ট অনুমোদনের অপেক্ষায় আছে। সেটি নিষ্পত্তি না হওয়া পর্যন্ত নতুন পেমেন্ট পাঠানো যাবে না।", "error");
+                return;
             }
             if (amount <= 0) { showToast("⚠️ টাকার পরিমাণ লিখুন।", "error"); return; }
             if (paymentMethod !== "Cash" && senderPhone.length < 11) {
@@ -2623,6 +2873,7 @@
                 targetPhone: targetKey,
                 targetName: samityApprovedMembers[targetKey].name,
                 targetPhoto: samityApprovedMembers[targetKey].photo || "",
+                cashierId: cashierId,
                 amount: amount,
                 paymentMethod: paymentMethod,
                 senderPhone: senderPhone || "হাতে ক্যাশ",
@@ -2633,7 +2884,7 @@
             document.getElementById("samityPayAmount").value = "";
             document.getElementById("samitySenderPhone").value = "";
             document.getElementById("samityPaySlipPhoto").value = "";
-            showToast(`✅ ৳${amount} (${paymentMethod}) পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে!`, "success");
+            showToast(`✅ ৳${amount} (${paymentMethod}) রিকোয়েস্ট পাঠানো হয়েছে!`, "success");
         }
 
         function renderSamityRecentRequests() {
@@ -2641,7 +2892,7 @@
             const list = Object.values(samityPendingPayments).sort((a, b) => b.timestamp - a.timestamp).slice(0, 6);
             if (list.length === 0) { container.innerHTML = ""; return; }
             container.innerHTML = `<strong>সাম্প্রতিক রিকোয়েস্ট:</strong>` + list.map(p => {
-                let statusBadge = p.status === 'approved' ? '✅ অ্যাপ্রুভড' : (p.status === 'rejected' ? '❌ বাতিল' : `⏳ পেন্ডিং`);
+                const statusBadge = p.status === 'approved' ? '✅ অ্যাপ্রুভড' : (p.status === 'rejected' ? '❌ বাতিল' : '⏳ পেন্ডিং');
                 return `
                     <div style="background:#f8fafc; padding:5px 7px; border-radius:6px; margin-top:4px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
                         <span><strong>${p.targetName}</strong> - ৳${roundMoneyCalc(p.amount)} [${p.paymentMethod || 'bKash'}]</span>
@@ -2693,6 +2944,7 @@
                             <div style="text-align: right;">
                                 <span style="font-size: 10px; color: #475569; display:block;">মেইন ওয়ালেট</span>
                                 <span style="font-size: 13px;">${formatSignedMoneyHTML(walletAmount)}</span>
+                                <span style="font-size: 10px; color: #0369a1; display:block; margin-top:2px;">সঞ্চয়: ${formatSignedMoneyHTML(roundMoneyCalc(m.savingsBalance || 0))}</span>
                             </div>
                         </div>
                         ${isExpanded ? renderSevenDaysGridHTML(m) : ''}
@@ -2722,6 +2974,7 @@
             const targetNorm = normalizeName(riderName);
             return Object.values(activeSerials).some(item => (phone && item.phone === phone) || normalizeName(item.name) === targetNorm);
         }
+
         async function registerNewRider() {
             const name = document.getElementById("regName").value.trim(), phone = document.getElementById("regPhone").value.trim(), photoFile = document.getElementById("regPhoto").files[0];
             if (!name || phone.length < 11 || !photoFile) { showToast("⚠️ নাম, ফোন ও ছবি দিন।", "error"); return; }
@@ -2733,6 +2986,7 @@
             document.getElementById("loginPhone").value = name;
             switchOnlineTab('entry'); showToast("✅ রাইডার রেজিস্ট্রেশন সফল!", "success");
         }
+
         async function submitOnlineEntry() {
             const query = document.getElementById("loginPhone").value.trim();
             if (!query) { showToast("⚠️ নাম বা নম্বর দিন।", "error"); return; }
@@ -2752,6 +3006,7 @@
             await db.ref('activeSerials').push({ name: rider.name, phone: foundPhone, photo: rider.photo, type: 'online', timestamp: Date.now() });
             showToast(`✅ ${rider.name}, সিরিয়াল যুক্ত হয়েছে!`, "success");
         }
+
         async function submitManualEntry() {
             const name = document.getElementById("manualRiderName").value.trim();
             if (!name) return;
@@ -2763,6 +3018,7 @@
             await db.ref('activeSerials').push({ name, phone: "", photo: "", type: 'manual', timestamp: Date.now(), entryLat: userLat, entryLng: userLng });
             document.getElementById("manualRiderName").value = ""; showToast(`✅ ${name} সিরিয়ালে যুক্ত হয়েছেন!`, "success");
         }
+
         async function takeRiderBreak(serialId) {
             const item = activeSerials[serialId];
             if (!item) return;
@@ -2777,6 +3033,7 @@
             await db.ref('activeSerials/' + serialId).update({ isOnBreak: true, breakStartTime: Date.now(), breakDurationMin: secret.breakMin });
             showToast(`☕ ${item.name} বিরতিতে গেছেন।`, "info");
         }
+
         async function returnFromRiderBreak(serialId) {
             const item = activeSerials[serialId];
             if (!item) return;
@@ -2785,6 +3042,7 @@
             await db.ref('activeSerials/' + serialId).update({ isOnBreak: false, breakStartTime: null, cutStartTime: null });
             showToast(`✅ ${item.name} বিরতি শেষ করেছেন!`, "success");
         }
+
         function checkBreakCountdowns() {
             const now = Date.now();
             Object.entries(activeSerials).forEach(([key, item]) => {
@@ -2797,6 +3055,7 @@
                 }
             });
         }
+
         function checkCutCountdowns() {
             const now = Date.now();
             Object.entries(activeSerials).forEach(([key, item]) => {
@@ -2810,6 +3069,7 @@
                 }
             });
         }
+
         async function requestCutSerial(targetId) {
             const target = activeSerials[targetId];
             if (!target) return;
@@ -2818,6 +3078,7 @@
             await db.ref('activeSerials/' + targetId).update({ cutStartTime: Date.now(), cutBy: myLocalRiderName || "সদস্য" });
             showToast(`⏳ ${target.name}-এর কাউন্টডাউন শুরু হয়েছে।`, "info");
         }
+
         async function cancelCutTimer(targetId) {
             const target = activeSerials[targetId];
             if (!target) return;
@@ -2826,12 +3087,14 @@
             await db.ref('activeSerials/' + targetId).update({ cutStartTime: null, cutBy: null });
             showToast("✅ উপস্থিতি নিশ্চিত হয়েছে!", "success");
         }
+
         async function completeRide(targetId) {
             const target = activeSerials[targetId];
             if (!target) return;
             await db.ref('activeSerials/' + targetId).remove();
             showToast(`🎉 ${target.name} ট্রিপ নিয়ে বের হয়েছেন!`, "success");
         }
+
         function renderSerialList() {
             const sorted = getSortedSerials();
             document.getElementById("totalSerialCount").innerText = sorted.length;
@@ -2884,9 +3147,11 @@
                 `;
             }).join('');
         }
+
         setInterval(() => {
             if (Object.keys(activeSerials).length > 0) { checkCutCountdowns(); checkBreakCountdowns(); renderSerialList(); }
         }, 1000);
     </script>
 </body>
 </html>
+
