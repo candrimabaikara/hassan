@@ -1303,7 +1303,30 @@
             });
             return entries;
         }
-        // শুধুমাত্র জমা (প্লাস) হলেই বার ও তারিখের ঘর সামনের দিকে আগাবে; টাকা মাইনাস করলে পিছনে ফিরবে না
+        function getMemberDepositAmount(memberObj) {
+            if (typeof memberObj === "number") return Math.max(0, roundMoneyCalc(memberObj));
+            if (!memberObj || typeof memberObj !== "object") return 0;
+            const candidates = [
+                roundMoneyCalc(memberObj.totalDepositedEver ?? 0),
+                roundMoneyCalc(memberObj.totalDepositedPool ?? 0),
+                roundMoneyCalc(memberObj.weeklyQuotaPool ?? 0),
+                roundMoneyCalc(memberObj.dailyDrawPaid ?? 0),
+                roundMoneyCalc(memberObj.weeklyPaid ?? 0),
+                roundMoneyCalc(memberObj.maxLockedDepositPool ?? 0)
+            ];
+            let depositAmt = Math.max(0, ...candidates);
+            if (memberObj.phone) {
+                try {
+                    const lastLocked = roundMoneyCalc(safeStorageGet("lockedDepositPool_" + memberObj.phone, "0"));
+                    if (lastLocked > depositAmt) {
+                        depositAmt = lastLocked;
+                    } else if (depositAmt > lastLocked) {
+                        safeStorageSet("lockedDepositPool_" + memberObj.phone, String(depositAmt));
+                    }
+                } catch (e) {}
+            }
+            return depositAmt;
+        }
         function computeMemberWeekQuotaSlots(memberObj) {
             const nowDate = getServerAlignedDate();
             const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
@@ -1315,33 +1338,16 @@
                 if (!isNaN(parsed.getTime())) startAnchor = parsed;
             } else if (memberObj?.approvedAt) {
                 const appDate = new Date(Number(memberObj.approvedAt));
-                startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
+                if (!isNaN(appDate.getTime())) {
+                    startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
+                }
             }
             const quota = getRequiredDrawQuota();
-            const candidates = [
-                roundMoneyCalc(memberObj?.totalDepositedEver ?? 0),
-                roundMoneyCalc(memberObj?.totalDepositedPool ?? 0),
-                roundMoneyCalc(memberObj?.weeklyQuotaPool ?? 0),
-                roundMoneyCalc(memberObj?.dailyDrawPaid ?? 0),
-                roundMoneyCalc(memberObj?.weeklyPaid ?? 0),
-                roundMoneyCalc(memberObj?.maxLockedDepositPool ?? 0)
-            ];
-            let totalDepositedOnly = Math.max(0, ...candidates);
-            const memberKeyId = memberObj?.phone || memberObj?.keyPhone || (memberObj?.name ? "name_" + normalizeName(memberObj.name) : "");
-            if (memberKeyId) {
-                try {
-                    const storageKey = "lockedDepositPool_" + memberKeyId;
-                    const lastLocked = roundMoneyCalc(safeStorageGet(storageKey, "0"));
-                    if (lastLocked > totalDepositedOnly) {
-                        totalDepositedOnly = lastLocked;
-                    } else if (totalDepositedOnly > lastLocked) {
-                        safeStorageSet(storageKey, String(totalDepositedOnly));
-                    }
-                } catch (e) {}
-            }
+            const totalDepositedOnly = getMemberDepositAmount(memberObj);
             const fullButtonsCount = Math.floor(totalDepositedOnly / quota);
+            const partialRemainderCount = (totalDepositedOnly % quota) > 0 ? 1 : 0;
             const diffDaysFromStart = Math.max(0, Math.round((todayMidnight.getTime() - startAnchor.getTime()) / 86400000));
-            const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + 2);
+            const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + partialRemainderCount + 1);
             const drawDayMode = samityConfig?.drawDay || "Daily";
             const dayNameToIdx = {
                 "Sunday": 0, "Monday": 1, "Tuesday": 2, "Wednesday": 3,
@@ -1403,11 +1409,14 @@
                     ${visibleSlots.map((s) => {
                         const cls = s.isFull ? "paid" : (s.isPartial ? "partial" : "unpaid");
                         const todayCls = s.isToday ? " is-today" : "";
+                        const amountText = !s.isDueDay
+                            ? `৳${s.quota}`
+                            : (s.isFull ? `৳${s.paid}` : `৳${s.paid}/${s.quota}`);
                         return `
-                            <div class="day-box ${cls}${todayCls}" title="${s.dateKey}">
+                            <div class="day-box ${cls}${todayCls}" title="${s.dayLabel} (${s.dateKey}) — জমা: ৳${s.paid} / কোটা: ৳${s.quota}">
                                 <div>${s.dayLabel}</div>
                                 <div style="font-size:9px;">${s.shortDate}</div>
-                                <div>৳${s.quota}</div>
+                                <div style="font-size:8.5px;">${amountText}</div>
                             </div>
                         `;
                     }).join('')}
@@ -3029,7 +3038,7 @@
                 const pos = idx + 1;
                 const isCut = !!item.cutStartTime;
                 const isBreak = !!item.isOnBreak;
-                const secret = getRiderSecretConfig(item.name, item.phone);
+                const secret = getRiderSecretConfig(item.name, item.phone);7
                 let topClass = pos === 1 ? 'top-1' : (pos === 2 ? 'top-2' : (pos === 3 ? 'top-3' : ''));
                 if (isBreak) topClass += ' is-on-break';
                 else if (isCut) topClass += ' is-cut';
