@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>চন্দ্রিমা যুব উন্নয়ন টান সমিতি - বাইক রাইডার সিরিয়াল ও চ্যাট সিস্টেম</title>
+
     <!-- PWA / App Icon & Manifest Link -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#4f46e5">
@@ -12,6 +13,7 @@
     <link rel="icon" type="image/png" href="./app-icon.png">
     <link rel="apple-touch-icon" href="./app-icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- Firebase SDK v9 Compat (Database + Auth) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
@@ -698,6 +700,7 @@
         <span id="customToastMsg">বার্তা</span>
         <button id="customToastClose" onclick="hideToast()">✕</button>
     </div>
+
     <!-- GATEKEEPER -->
     <div id="gatekeeper">
         <div class="gate-box">
@@ -710,6 +713,7 @@
             </div>
         </div>
     </div>
+
     <!-- MAIN APP -->
     <div class="container" id="mainApp" style="display: none;">
         <!-- একত্রিত টপ বোর্ড -->
@@ -728,6 +732,7 @@
                 </div>
             </div>
         </div>
+
         <!-- ওয়েবসাইট থেকে সরাসরি অ্যাপ / APK ডাউনলোড বার -->
         <div class="app-install-bar" id="appInstallBannerBar">
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -741,11 +746,13 @@
                 <button id="btnPwaInstall" class="btn btn-success btn-xs" style="display: none;" onclick="triggerPwaInstall()">📲 ইনস্টল</button>
             </div>
         </div>
+
         <div id="alarmBanner">
             <h4 id="alarmTitle">🚨 আপনার সিরিয়াল চলে এসেছে!</h4>
             <p id="alarmDesc" style="font-size: 12px; margin: 3px 0 8px;">দয়া করে প্রস্তুত হন। (২০ সেকেন্ড পরে নিজে থেকেই বন্ধ হবে)</p>
             <button class="btn btn-warning btn-xs" onclick="stopMyAlarm()">🔕 এখনই অ্যালার্ম বন্ধ করুন</button>
         </div>
+
         <!-- ডিজিটাল মনিটর মারকিউ -->
         <div class="digital-monitor-container" id="digitalMonitorWrapper">
             <div class="digital-monitor-title">🌟 ডিজিটাল মনিটর 🌟</div>
@@ -753,6 +760,7 @@
                 <div class="marquee-track" id="digitalMonitorTrack"></div>
             </div>
         </div>
+
         <!-- NOTICE BOARD -->
         <div class="notice-card" id="noticeBoardWrapper">
             <div class="notice-content">
@@ -761,6 +769,7 @@
             </div>
             <img id="displayNoticeImg" class="notice-img" style="display: none;" onclick="window.open(this.src)" alt="নোটিশ ছবি">
         </div>
+
         <!-- TAN SAMITY & LIVE MONITOR SPIN WHEEL -->
         <div class="samity-card" id="tanSamityMainCard">
             <div class="samity-header" id="samityHeaderToggle" onclick="toggleSamityCardCollapse()">
@@ -786,6 +795,7 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="yellow-wheel-box" id="yellowWheelBox">
                         <div class="wheel-stage-container">
                             <div class="wheel-outer-rim">
@@ -806,6 +816,7 @@
                         </div>
                     </div>
                 </div>
+
                 <!-- নির্ধারিত অ্যাকাউন্ট ও ডাইনামিক বাটন বক্স -->
                 <div style="background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 10px; margin-bottom: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
@@ -842,11 +853,13 @@
                         📞 মিটিং/কলে পুনরায় ঢুকতে এখানে টাচ করুন (WhatsApp গ্রুপ)
                     </div>
                 </div>
+
                 <div id="samityNonWheelExtras">
                     <div class="samity-status-bar" id="samityStatusBar">
                         <span>🎯 খেলা সম্পন্ন: <strong id="cntCompletedGames">০</strong> | বাকি: <strong id="cntRemainingGames">০</strong></span>
                         <span>👥 মোট সদস্য: <span id="cntTotalMembers">০</span> (বিজয়ী: <span id="cntWinners" style="color:var(--primary);">০</span>)</span>
                     </div>
+
                     <!-- আড়াআড়ি সঞ্চয় ফান্ড হিসাব প্যানেল -->
                     <div id="publicCashiersBalanceBar" class="cashier-public-marquee-box">
                         <div id="publicTotalSavingsFundBox" style="text-align:center; font-size:11px; font-weight:700; color:#fde047; background:rgba(15,23,42,0.7); border:1px solid #38bdf8; border-radius:6px; padding:3px 8px; margin-bottom:5px;">
@@ -858,11 +871,13 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="samity-3d-tabs">
                         <div class="samity-3d-tab active" id="tabSamityMembers" onclick="switchSamityTab('members')">👥 সদস্য ও হিসাব</div>
                         <div class="samity-3d-tab" id="tabSamityPay" onclick="switchSamityPayTab()">💸 টাকা পাঠান</div>
                         <div class="samity-3d-tab" id="tabSamityReg" onclick="switchSamityRegTab()">📝 সমিতি রেজিঃ</div>
                     </div>
+
                     <div id="samityMembersSection">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <span style="font-size: 12px; font-weight: 700; color: #1e293b;">অনুমোদিত সদস্যবৃন্দ (<span id="samityTotalMembersCount">0</span> জন)</span>
@@ -872,6 +887,7 @@
                             <p style="font-size: 12px; color: #64748b; text-align: center; padding: 10px;">লোড হচ্ছে...</p>
                         </div>
                     </div>
+
                     <div id="samityPaySection" style="display: none;">
                         <p style="font-size: 11px; color: #475569; margin-bottom: 8px;">
                             টাকা পাঠানোর জন্য নিচে নির্ধারিত তথ্য দেওয়া হলো। টাকা পাঠানোর পর নিচের ফর্ম পূরণ করুন:
@@ -881,6 +897,7 @@
                             <label class="form-label" style="color: #1e40af;">🔖 আপনার অনুমোদিত আইডি/নাম সিলেক্ট করুন (কোন আইডির টাকা পাঠাচ্ছেন):</label>
                             <select id="samityUserOwnedIdSelect" class="form-control" onchange="onSelectOwnedIdForPayment()"></select>
                         </div>
+
                         <div class="form-group">
                             <label class="form-label">কার অ্যাকাউন্টে টাকা জমা হবে? (আপনার রেজিস্টার্ড ফোন নম্বর দিন)</label>
                             <div style="display: flex; gap: 6px;">
@@ -902,7 +919,7 @@
                             </div>
                             <div>
                                 <label class="form-label">টাকার পরিমাণ (৳)</label>
-                                <input type="number" id="samityPayAmount" class="form-control" placeholder="২০০">
+                                <input type="number" step="any" id="samityPayAmount" class="form-control" placeholder="২০০">
                             </div>
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 6px; margin-bottom: 8px;">
@@ -926,6 +943,7 @@
                         <button class="btn btn-warning btn-block" onclick="submitSamityPayment()">📤 ছবির সাথে রিকোয়েস্ট পাঠান</button>
                         <div id="samityRecentRequests" style="margin-top: 8px; font-size: 11px; color: #334155;"></div>
                     </div>
+
                     <div id="samityRegSection" style="display: none;">
                         <p id="samityRegNoticeText" style="font-size: 11px; color: #92400e; margin-bottom: 6px; font-weight: 600;">
                             * এটি শুধুমাত্র "চন্দ্রিমা বাইকার টান সমিতি"-এর জন্য আলাদা রেজিস্ট্রেশন।
@@ -951,6 +969,7 @@
                 </div>
             </div>
         </div>
+
         <!-- রাইড শেয়ার সিরিয়াল মেইনটেন অংশ -->
         <div id="rideSerialMainWrapper">
             <div class="entry-grid">
@@ -987,6 +1006,7 @@
                         <button id="btnRegSubmit" class="btn btn-success btn-block" style="display: none;" onclick="registerNewRider()">💾 রাইডার রেজিস্ট্রেশন</button>
                     </div>
                 </div>
+
                 <div class="box-card box-manual">
                     <div>
                         <div class="box-title" style="color: #047857;">✍️ ম্যানুয়াল এন্ট্রি</div>
@@ -1004,6 +1024,7 @@
                     </div>
                 </div>
             </div>
+
             <!-- LIVE SERIAL LIST -->
             <div class="serial-section">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -1014,6 +1035,7 @@
                     <p style="text-align: center; color: #64748b; padding: 15px; font-size: 13px;">বর্তমানে কোনো রাইডার সিরিয়ালে নেই।</p>
                 </div>
             </div>
+
             <!-- CUT HISTORY BOX -->
             <div class="history-card-box">
                 <div class="history-card-header" onclick="toggleHistoryDropdown()">
@@ -1029,10 +1051,12 @@
             </div>
         </div>
     </div>
+
     <script>
         const ONE_MINUTE_MS = 1 * 60 * 1000;
         const OFFICIAL_WINNER_LOCK_MS = ONE_MINUTE_MS;
         const THIRTY_SECONDS_MS = 30 * 1000;
+
         function roundMoneyCalc(val) {
             const num = Number(val);
             if (!isFinite(num)) return 0;
@@ -1061,6 +1085,45 @@
         function safeStorageSet(key, val) {
             try { localStorage.setItem(key, val); } catch (e) {}
         }
+
+        // কাজ ১ ও কাজ ২ সহায়ক ফাংশন:
+        // ১. টাকার অংক শূন্যের নিচেও মাইনাস হতে পারবে (কোনো জিরো ফ্লোর নেই)।
+        // ২. বার ও ডেট অনুযায়ী ঘরগুলো শুধু সামনের দিকে আগাবে; মাইনাস করলে পিছনে যাবে না এবং দীর্ঘ সময় পরেও সচল থাকবে।
+        const forwardSlotHighWaterMap = {};
+        function getForwardOnlySlotPool(memberObj) {
+            const key = (memberObj && (memberObj.phone || memberObj.id || memberObj.name)) || "__anon__";
+            const rawCurrent = roundMoneyCalc(
+                memberObj?.forwardSlotPool ??
+                memberObj?.slotForwardProgress ??
+                memberObj?.totalDepositedPool ??
+                memberObj?.weeklyQuotaPool ??
+                memberObj?.dailyDrawPaid ??
+                memberObj?.weeklyPaid ??
+                0
+            );
+            const persistedHigh = roundMoneyCalc(
+                safeStorageGet("fwdSlotPool_" + key, "0")
+            );
+            const prevMemHigh = roundMoneyCalc(forwardSlotHighWaterMap[key] || 0);
+            const nextHigh = Math.max(0, rawCurrent, persistedHigh, prevMemHigh);
+            forwardSlotHighWaterMap[key] = nextHigh;
+            safeStorageSet("fwdSlotPool_" + key, String(nextHigh));
+            return nextHigh;
+        }
+        function applyForwardOnlyMoneyDelta(currentAmount, deltaAmount, memberObj = null) {
+            const updatedAmount = roundMoneyCalc(roundMoneyCalc(currentAmount) + roundMoneyCalc(deltaAmount));
+            if (memberObj) {
+                const prevPool = getForwardOnlySlotPool(memberObj);
+                const candidatePool = roundMoneyCalc(prevPool + roundMoneyCalc(deltaAmount));
+                if (candidatePool > prevPool) {
+                    const key = (memberObj.phone || memberObj.id || memberObj.name) || "__anon__";
+                    forwardSlotHighWaterMap[key] = candidatePool;
+                    safeStorageSet("fwdSlotPool_" + key, String(candidatePool));
+                }
+            }
+            return updatedAmount;
+        }
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./serviceworker.js').then((reg) => {
@@ -1068,6 +1131,7 @@
                 }).catch(() => {});
             });
         }
+
         function isAppOrInstalledUser() {
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             const isInstalledFlag = safeStorageGet("pwaInstalledByUser") === "true";
@@ -1080,6 +1144,7 @@
             const installBtn = document.getElementById("btnPwaInstall");
             if (installBtn) installBtn.style.display = isAppOrInstalledUser() ? "none" : "inline-flex";
         }
+
         let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -1096,6 +1161,7 @@
             if (standaloneQuery.addEventListener) standaloneQuery.addEventListener('change', updateInstallBarVisibility);
             else if (standaloneQuery.addListener) standaloneQuery.addListener(updateInstallBarVisibility);
         }
+
         async function triggerPwaInstall() {
             if (!deferredPrompt) {
                 showToast("📲 ব্রাউজারের ৩-ডট (⋮) মেনু থেকে 'Add to Home screen' বা 'Install app'-এ টাচ করুন।", "info");
@@ -1110,6 +1176,7 @@
                 showToast("✅ অ্যাপটি ফোনে ইনস্টল হচ্ছে...", "success");
             }
         }
+
         const WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/GsNmqRKEp38Gf2qNr1wcQe?s=cl&p=a&iam=2";
         function openWhatsAppGroupSafely() {
             showToast("📞 WhatsApp গ্রুপে নিয়ে যাওয়া হচ্ছে...", "info");
@@ -1123,6 +1190,7 @@
                 if (!win) window.location.href = WHATSAPP_GROUP_LINK;
             }
         }
+
         let toastTimeout = null;
         function showToast(msg, type = 'info') {
             const toast = document.getElementById("customToast");
@@ -1133,6 +1201,7 @@
             toastTimeout = setTimeout(() => { toast.style.display = "none"; }, 4500);
         }
         function hideToast() { document.getElementById("customToast").style.display = "none"; }
+
         const firebaseConfig = {
             apiKey: "AIzaSyB-ZGbRbYN_3ASW59cXQw4aKNvEOWzOodg",
             authDomain: "candrimabaikara-86815.firebaseapp.com",
@@ -1146,6 +1215,7 @@
             firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.database();
+
         let userLat = null, userLng = null;
         let standLeadersData = {
             chiefName: "সেট করা নেই", chiefPhoto: "https://via.placeholder.com/80?text=উপদেষ্টা",
@@ -1195,6 +1265,7 @@
         let lastWinnerVoiceAnnouncedAt = 0;
         let serverTimeOffsetMs = 0;
         const WEEK_ORDER_SUN_TO_SAT = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
+
         db.ref('.info/serverTimeOffset').on('value', (snap) => {
             serverTimeOffsetMs = Number(snap.val() || 0);
         });
@@ -1303,45 +1374,9 @@
             });
             return entries;
         }
-        // ফরওয়ার্ড-অনলি জমা ট্র্যাকার: টাকা বাড়লে শুধু সামনের দিকে আগাবে, মাইনাস করলে পিছনে যাবে না
-        function getMemberForwardOnlyDeposit(memberObj) {
-            if (typeof memberObj === "number") return Math.max(0, roundMoneyCalc(memberObj));
-            if (!memberObj || typeof memberObj !== "object") return 0;
 
-            const currentWallet = Math.max(0, roundMoneyCalc(memberObj.weeklyPaid ?? 0));
-            const candidates = [
-                roundMoneyCalc(memberObj.totalDepositedEver ?? 0),
-                roundMoneyCalc(memberObj.totalDepositedPool ?? 0),
-                roundMoneyCalc(memberObj.weeklyQuotaPool ?? 0),
-                roundMoneyCalc(memberObj.dailyDrawPaid ?? 0),
-                roundMoneyCalc(memberObj.maxLockedDepositPool ?? 0),
-                currentWallet
-            ];
-            let maxDeposit = Math.max(0, ...candidates);
-
-            if (memberObj.phone) {
-                const lockKey = "lockedDepositPool_" + memberObj.phone;
-                const lastWalletKey = "lastSeenWallet_" + memberObj.phone;
-                try {
-                    const lastLocked = roundMoneyCalc(safeStorageGet(lockKey, "0"));
-                    const lastSeenWallet = roundMoneyCalc(safeStorageGet(lastWalletKey, "0"));
-
-                    // যদি ওয়ালেটে নতুন টাকা জমা হয় (বাড়ে), তাহলে লকড জমাতেও ঠিক সেই পরিমাণ সামনে যোগ হবে
-                    if (currentWallet > lastSeenWallet) {
-                        const addedAmount = calcSub(currentWallet, lastSeenWallet);
-                        const grownLocked = calcAdd(Math.max(lastLocked, maxDeposit), addedAmount);
-                        maxDeposit = Math.max(maxDeposit, grownLocked);
-                    } else {
-                        // মাইনাস হলে আগের সর্বোচ্চ মানই বজায় থাকবে, পিছনে যাবে না
-                        maxDeposit = Math.max(maxDeposit, lastLocked);
-                    }
-
-                    safeStorageSet(lockKey, String(maxDeposit));
-                    safeStorageSet(lastWalletKey, String(currentWallet));
-                } catch (e) {}
-            }
-            return maxDeposit;
-        }
+        // কাজ ২ মূল হিসাব: বার ও ডেট অনুযায়ী ঘরগুলো সামনের দিকে আগাবে,
+        // কিন্তু টাকা মাইনাস করলে পিছনে যাবে না এবং সময়ের সাথে সীমাবদ্ধ হবে না।
         function computeMemberWeekQuotaSlots(memberObj) {
             const nowDate = getServerAlignedDate();
             const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
@@ -1353,16 +1388,13 @@
                 if (!isNaN(parsed.getTime())) startAnchor = parsed;
             } else if (memberObj?.approvedAt) {
                 const appDate = new Date(Number(memberObj.approvedAt));
-                if (!isNaN(appDate.getTime())) {
-                    startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
-                }
+                startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
             }
             const quota = getRequiredDrawQuota();
-            const totalDepositedOnly = getMemberForwardOnlyDeposit(memberObj);
-            const fullButtonsCount = Math.floor(totalDepositedOnly / quota);
-            const partialRemainderCount = (totalDepositedOnly % quota) > 0 ? 1 : 0;
+            const forwardProgressAmount = getForwardOnlySlotPool(memberObj);
+            const fullButtonsCount = Math.floor(forwardProgressAmount / quota);
             const diffDaysFromStart = Math.max(0, Math.round((todayMidnight.getTime() - startAnchor.getTime()) / 86400000));
-            const totalDaysToRender = Math.max(7, diffDaysFromStart + 7, fullButtonsCount + partialRemainderCount + 7);
+            const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + 2);
             const drawDayMode = samityConfig?.drawDay || "Daily";
             const dayNameToIdx = {
                 "Sunday": 0, "Monday": 1, "Tuesday": 2, "Wednesday": 3,
@@ -1387,7 +1419,7 @@
                     isToday: dKey === todayKey
                 });
             }
-            let pool = totalDepositedOnly;
+            let pool = forwardProgressAmount;
             for (let i = 0; i < slots.length; i++) {
                 if (pool <= 0) break;
                 if (!slots[i].isDueDay) continue;
@@ -1401,6 +1433,7 @@
                 isPartial: s.isDueDay && s.paid > 0 && s.paid < quota
             }));
         }
+
         function isMemberPaidForCurrentDraw(memberObj) {
             if (!memberObj) return false;
             if (samityConfig?.paidListClearTimestamp && Date.now() < samityConfig.paidListClearTimestamp) {
@@ -1411,45 +1444,32 @@
             if (dueSlotsUpToToday.length === 0) return false;
             return dueSlotsUpToToday.every((s) => s.isFull);
         }
+
         function renderSevenDaysGridHTML(memberOrWallet) {
             const memberObj = typeof memberOrWallet === "object" && memberOrWallet !== null
                 ? memberOrWallet
-                : { totalDepositedPool: memberOrWallet };
+                : { weeklyPaid: memberOrWallet, forwardSlotPool: memberOrWallet };
             const allSlots = computeMemberWeekQuotaSlots(memberObj);
-            // সর্বশেষ যে ঘরটিতে টাকা জমা হয়েছে (পূর্ণ বা আংশিক) সেটি অনুযায়ী গ্রিড সামনে আগাবে
-            let lastTouchedIdx = -1;
-            for (let i = 0; i < allSlots.length; i++) {
-                if (allSlots[i].isDueDay && allSlots[i].paid > 0) {
-                    lastTouchedIdx = i;
-                }
-            }
-            const firstUnpaidIdx = allSlots.findIndex((s) => s.isDueDay && !s.isFull);
-            let startIdx = 0;
-            if (lastTouchedIdx >= 3) {
-                startIdx = Math.min(lastTouchedIdx - 2, Math.max(0, allSlots.length - 7));
-            } else if (firstUnpaidIdx > 2) {
-                startIdx = Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7));
-            }
+            const firstUnpaidIdx = allSlots.findIndex((s) => !s.isFull);
+            const startIdx = firstUnpaidIdx > 2 ? Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7)) : 0;
             const visibleSlots = allSlots.slice(startIdx, startIdx + 7);
             return `
                 <div class="seven-days-grid">
                     ${visibleSlots.map((s) => {
                         const cls = s.isFull ? "paid" : (s.isPartial ? "partial" : "unpaid");
                         const todayCls = s.isToday ? " is-today" : "";
-                        const amountText = !s.isDueDay
-                            ? `৳${s.quota}`
-                            : (s.isFull ? `৳${s.paid}` : `৳${s.paid}/${s.quota}`);
                         return `
-                            <div class="day-box ${cls}${todayCls}" title="${s.dayLabel} (${s.dateKey}) — জমা: ৳${s.paid} / কোটা: ৳${s.quota}">
+                            <div class="day-box ${cls}${todayCls}" title="${s.dateKey}">
                                 <div>${s.dayLabel}</div>
                                 <div style="font-size:9px;">${s.shortDate}</div>
-                                <div style="font-size:8.5px;">${amountText}</div>
+                                <div>৳${s.quota}</div>
                             </div>
                         `;
                     }).join('')}
                 </div>
             `;
         }
+
         function getWheelEligibleEntries() {
             const list = [];
             Object.entries(samityApprovedMembers).forEach(([kPhone, m]) => {
@@ -1470,6 +1490,7 @@
             });
             return list;
         }
+
         function playWheelTickSound() {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1792,6 +1813,7 @@
             runAutoDatabaseCleanup();
         }
         setInterval(updateLiveClock, 1000); updateLiveClock();
+
         function getMinutesUntilNextScheduleStart() {
             const now = getServerAlignedDate();
             const { startH, startM } = parseScheduleRange();
@@ -1887,6 +1909,7 @@
                 reader.readAsDataURL(file);
             });
         }
+
         db.ref('standConfig').on('value', (snap) => {
             const data = snap.val() || {};
             standSettings.name = data.name || "চন্দ্রিমা বাইক স্ট্যান্ড";
@@ -1914,6 +1937,7 @@
             renderPublicCashiersBalanceBar();
             renderDigitalMonitorMarquee();
         });
+
         db.ref('tanSamity/config').on('value', (snap) => {
             samityConfig = {
                 registrationOpen: true,
@@ -1943,8 +1967,12 @@
             evaluateWheelAndActionState();
             if (!isSpinningWheel) drawWheel(currentWheelAngle);
         });
+
         db.ref('tanSamity/approvedMembers').on('value', (snap) => {
             samityApprovedMembers = snap.val() || {};
+            Object.entries(samityApprovedMembers).forEach(([kPhone, m]) => {
+                if (m) getForwardOnlySlotPool({ phone: kPhone, ...m });
+            });
             renderSamityMembersList();
             renderDualPaymentLists();
             renderPublicCashiersBalanceBar();
@@ -1956,12 +1984,14 @@
             if (!isSpinningWheel) drawWheel(currentWheelAngle);
             evaluateWheelAndActionState();
         });
+
         db.ref('tanSamity/allowedStatus').on('value', (snap) => {
             samityAllowedStatus = snap.val() || {};
             renderLockedSamityAccountUI();
             if (!isSpinningWheel) drawWheel(currentWheelAngle);
             evaluateWheelAndActionState();
         });
+
         db.ref('tanSamity/liveSpin').on('value', (snap) => {
             liveSpinState = snap.val();
             if (!liveSpinState) {
@@ -1992,24 +2022,29 @@
                 }
             }
         });
+
         db.ref('tanSamity/pendingMembers').on('value', (snap) => {
             samityPendingMembers = snap.val() || {};
             updateSamityRegistrationStatusUI();
         });
+
         db.ref('tanSamity/pendingPayments').on('value', (snap) => {
             samityPendingPayments = snap.val() || {};
             renderSamityRecentRequests();
             runAutoDatabaseCleanup();
         });
+
         db.ref('registeredRiders').on('value', (snap) => {
             registeredRiders = snap.val() || {};
         });
+
         db.ref('activeSerials').on('value', (snap) => {
             activeSerials = snap.val() || {};
             renderSerialList();
             checkCutCountdowns();
             checkBreakCountdowns();
         });
+
         db.ref('cutHistory').on('value', (snap) => {
             const history = snap.val() || {};
             const container = document.getElementById("cutHistoryContainer");
@@ -2031,6 +2066,7 @@
                 </div>
             `).join('');
         });
+
         function renderDualPaymentLists() {
             const unpaidContainer = document.getElementById("unpaidMembersList");
             const paidContainer = document.getElementById("paidMembersList");
@@ -2054,6 +2090,7 @@
             unpaidContainer.innerHTML = unpaidHtml || `<div style="font-size: 10px; color: #64748b; text-align: center; padding: 6px;">সকলের পেমেন্ট সম্পন্ন!</div>`;
             paidContainer.innerHTML = paidHtml || `<div style="font-size: 10px; color: #64748b; text-align: center; padding: 6px;">কেউ নেই</div>`;
         }
+
         function bindMySamityAccount() {
             const phone = document.getElementById("inputLinkSamityPhone").value.trim().replace(/[^0-9]/g, '');
             if (!phone || !samityApprovedMembers[phone]) {
@@ -2068,6 +2105,7 @@
             pushCurrentUserLocationToFirebase();
             showToast("✅ আপনার অ্যাকাউন্ট নির্ধারিত ও লক করা হয়েছে!", "success");
         }
+
         function renderLockedSamityAccountUI() {
             const linkBox = document.getElementById("samityAccountLinkBox");
             const lockedCard = document.getElementById("samityLockedAccountCard");
@@ -2094,6 +2132,7 @@
             dot.style.boxShadow = isAllowed ? "0 0 8px #22c55e" : "0 0 8px #ef4444";
             evaluateWheelAndActionState();
         }
+
         function to12HourObj(h24, m) {
             const ampm = h24 >= 12 ? "PM" : "AM";
             let h12 = h24 % 12;
@@ -2118,6 +2157,7 @@
             };
         }
         function pad2(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
+
         function updateScheduleCountdown() {
             const badge = document.getElementById("drawCountdownBadge");
             if (!badge) return;
@@ -2184,6 +2224,7 @@
                 badge.style.background = "#1e1b4b";
             }
         }
+
         function isWithinScheduleTime() {
             const now = getServerAlignedDate();
             if (samityConfig.drawStartDate) {
@@ -2208,11 +2249,13 @@
                 return currentTotalMin >= startTotalMin || currentTotalMin <= endTotalMin;
             }
         }
+
         function areAllActiveMembersAllowed() {
             const eligible = getWheelEligibleEntries();
             if (eligible.length === 0) return false;
             return eligible.every(item => item.isAllowed === true);
         }
+
         function evaluateWheelAndActionState() {
             const actionBtn = document.getElementById("btnMySamityMainAction");
             const waInlineBtn = document.getElementById("btnInlineWhatsappAction");
@@ -2286,6 +2329,7 @@
                 }
             }
         }
+
         async function checkAutoFallbackOfficialDraw() {
             if (isOfficialWinnerMonitorHoldActive()) return;
             if (!isWithinScheduleTime() || isOfficialDrawCompletedForToday()) return;
@@ -2308,6 +2352,7 @@
                 }, 1500);
             }
         }
+
         async function handleMainPermissionAndSpinButton() {
             if (isOfficialWinnerMonitorHoldActive()) {
                 showToast("🔒 বিজয়ী ঘোষণা চলাকালীন স্পিন লক থাকবে!", "info");
@@ -2335,6 +2380,7 @@
             playVoiceMessage("ধন্যবাদ। একটু ধৈর্য ধরুন, সবাই পারমিশন দিলে স্পিন করার জন্য সম্পূর্ণ হবে।", true);
             showToast(`✅ আপনার ${ownedEntries.length || 1}টি আইডি Allow হয়েছে!`, "success");
         }
+
         function handleSpinTriggerClick() {
             if (isOfficialWinnerMonitorHoldActive()) {
                 showToast("🔒 বিজয়ী ঘোষণা চলাকালীন স্পিন লক থাকবে!", "info");
@@ -2342,6 +2388,7 @@
             }
             triggerLiveWheelSpin();
         }
+
         let currentWheelAngle = 0;
         let isSpinningWheel = false;
         let lastTickSliceIndex = -1;
@@ -2372,9 +2419,11 @@
                 ctx.save();
                 ctx.translate(centerX, centerY);
                 ctx.rotate(startAngle + sliceAngle / 2);
+
                 ctx.beginPath(); ctx.arc(radius - 18, 0, 8, 0, 2 * Math.PI);
                 ctx.fillStyle = m.isAllowed ? "#22c55e" : "#ef4444";
                 ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+
                 ctx.textAlign = "right";
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "bold 16px Hind Siliguri, sans-serif";
@@ -2384,6 +2433,7 @@
                 ctx.restore();
             });
         }
+
         async function triggerLiveWheelSpin() {
             if (isSpinningWheel) return;
             if (isOfficialWinnerMonitorHoldActive()) {
@@ -2437,6 +2487,7 @@
                 winner: { name: winnerMember.name, phone: winnerMember.keyPhone, photo: winnerMember.photo, weeklyPaid: roundMoneyCalc(winnerMember.weeklyPaid || 0) }
             });
         }
+
         function runSynchronizedWheelAnimation(spinData) {
             isSpinningWheel = true;
             if (winnerClearTimeout) clearTimeout(winnerClearTimeout);
@@ -2471,6 +2522,7 @@
             }
             requestAnimationFrame(frame);
         }
+
         function scheduleWinnerMonitorAutoClear(customHoldMs = null) {
             if (winnerClearTimeout) clearTimeout(winnerClearTimeout);
             const holdMs = customHoldMs !== null ? customHoldMs : 15000;
@@ -2484,6 +2536,7 @@
                 applyGameTimeWheelFocusMode();
             }, holdMs);
         }
+
         async function finalizeSpinWinner(spinData) {
             const winner = spinData.winner;
             const isOfficial = spinData.isOfficial === true;
@@ -2552,6 +2605,7 @@
                 }
             }, 12000);
         }
+
         function showInsufficientBalanceWinnerMonitor(winner, requiredQuota) {
             const monitor = document.getElementById("wheelWinnerMonitor");
             document.getElementById("winnerMonitorBadge").innerText = "⚠️ টাকা পরিশোধ করেননি — বিজয়ী নন";
@@ -2568,6 +2622,7 @@
             document.getElementById("monitorWinnerSub").innerText = "অভিনন্দন! আপনি বিজয়ী হয়েছেন।";
             monitor.style.display = "flex";
         }
+
         function updateSamityStatusBar() {
             const members = Object.values(samityApprovedMembers);
             const total = members.length;
@@ -2577,6 +2632,7 @@
             document.getElementById("cntTotalMembers").innerText = total;
             document.getElementById("cntWinners").innerText = winners;
         }
+
         function switchSamityTab(tab) {
             document.getElementById("tabSamityMembers").classList.toggle("active", tab === 'members');
             document.getElementById("tabSamityPay").classList.toggle("active", tab === 'pay');
@@ -2592,6 +2648,7 @@
         }
         function switchSamityPayTab() { switchSamityTab('pay'); }
         function switchSamityRegTab() { switchSamityTab('reg'); }
+
         function toggleSenderPhoneInput() {
             const method = document.getElementById("samityPaymentMethod").value;
             const lbl = document.getElementById("senderPhoneLabel");
@@ -2604,6 +2661,7 @@
                 inp.placeholder = "018XXXXXXXX";
             }
         }
+
         function updateSamityRegSectionUI() {
             const formContainer = document.getElementById("samityRegFormContainer");
             const noticeText = document.getElementById("samityRegNoticeText");
@@ -2643,6 +2701,7 @@
                 noticeText.innerHTML = `* এটি শুধুমাত্র "চন্দ্রিমা বাইকার টান সমিতি"-এর জন্য আলাদা রেজিস্ট্রেশন।`;
             }
         }
+
         function updateSamityRegistrationStatusUI() {
             const statusCard = document.getElementById("samitySubmittedStatusCard");
             const formContainer = document.getElementById("samityRegFormContainer");
@@ -2715,6 +2774,7 @@
                 statusCard.style.display = "none";
             }
         }
+
         function startEditPendingSamityReg(phone) {
             const pending = samityPendingMembers[phone];
             if (!pending) return;
@@ -2724,6 +2784,7 @@
             document.getElementById("samityRegPhone").value = pending.phone;
             showToast("✏️ নাম বা ছবি পরিবর্তন করে পুনরায় সাবমিট করুন।", "info");
         }
+
         async function registerTanSamityMember() {
             const name = document.getElementById("samityRegName").value.trim();
             const phone = document.getElementById("samityRegPhone").value.trim().replace(/[^0-9]/g, '');
@@ -2793,6 +2854,7 @@
             updateSamityRegistrationStatusUI();
             showToast("✅ আবেদন জমা হয়েছে! অনুমোদনের অপেক্ষায় আছে।", "success");
         }
+
         function autoCheckSamityMember(showAlert = false) {
             const phone = document.getElementById("samityTargetPhone").value.trim().replace(/[^0-9]/g, '');
             const preview = document.getElementById("samityTargetPreview");
@@ -2807,6 +2869,7 @@
                 if (showAlert) showToast("❌ এই নম্বরটি অনুমোদিত সদস্য তালিকায় নেই!", "error");
             }
         }
+
         async function submitSamityPayment() {
             const ownedSel = document.getElementById("samityUserOwnedIdSelect");
             const typedPhone = document.getElementById("samityTargetPhone").value.trim();
@@ -2824,7 +2887,7 @@
                 showToast("আগের পেমেন্ট অনুমোদনের অপেক্ষায় আছে। সেটি নিষ্পত্তি না হওয়া পর্যন্ত নতুন পেমেন্ট পাঠানো যাবে না।", "error");
                 return;
             }
-            if (amount <= 0) { showToast("⚠️ টাকার পরিমাণ লিখুন।", "error"); return; }
+            if (amount === 0 || isNaN(amount)) { showToast("⚠️ টাকার পরিমাণ লিখুন।", "error"); return; }
             if (paymentMethod !== "Cash" && senderPhone.length < 11) {
                 showToast("⚠️ যে বিকাশ/নগদ নাম্বার থেকে টাকা পাঠিয়েছেন সেটি লিখুন!", "error"); return;
             }
@@ -2832,14 +2895,17 @@
             if (slipFile) {
                 slipBase64 = await compressImageToBase64(slipFile, 300);
             }
+            const targetMember = samityApprovedMembers[targetKey];
+            const nextWalletPreview = applyForwardOnlyMoneyDelta(targetMember.weeklyPaid || 0, amount, targetMember);
             const reqId = "pay_" + Date.now();
             await db.ref('tanSamity/pendingPayments/' + reqId).set({
                 id: reqId,
                 targetPhone: targetKey,
-                targetName: samityApprovedMembers[targetKey].name,
-                targetPhoto: samityApprovedMembers[targetKey].photo || "",
+                targetName: targetMember.name,
+                targetPhoto: targetMember.photo || "",
                 cashierId: cashierId,
                 amount: amount,
+                nextWalletPreview: nextWalletPreview,
                 paymentMethod: paymentMethod,
                 senderPhone: senderPhone || "হাতে ক্যাশ",
                 slipPhoto: slipBase64,
@@ -2849,8 +2915,9 @@
             document.getElementById("samityPayAmount").value = "";
             document.getElementById("samitySenderPhone").value = "";
             document.getElementById("samityPaySlipPhoto").value = "";
-            showToast(`✅ ৳${amount} (${paymentMethod}) রিকোয়েস্ট পাঠানো হয়েছে!`, "success");
+            showToast(`✅ ${formatSignedMoneyText(amount)} (${paymentMethod}) রিকোয়েস্ট পাঠানো হয়েছে!`, "success");
         }
+
         function renderSamityRecentRequests() {
             const container = document.getElementById("samityRecentRequests");
             const list = Object.values(samityPendingPayments).sort((a, b) => b.timestamp - a.timestamp).slice(0, 6);
@@ -2859,12 +2926,13 @@
                 const statusBadge = p.status === 'approved' ? '✅ অ্যাপ্রুভড' : (p.status === 'rejected' ? '❌ বাতিল' : '⏳ পেন্ডিং');
                 return `
                     <div style="background:#f8fafc; padding:5px 7px; border-radius:6px; margin-top:4px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
-                        <span><strong>${p.targetName}</strong> - ৳${roundMoneyCalc(p.amount)} [${p.paymentMethod || 'bKash'}]</span>
+                        <span><strong>${p.targetName}</strong> - ${formatSignedMoneyText(roundMoneyCalc(p.amount))} [${p.paymentMethod || 'bKash'}]</span>
                         <span>${statusBadge}</span>
                     </div>
                 `;
             }).join('');
         }
+
         function renderSamityMembersList() {
             const container = document.getElementById("samityMembersListContainer");
             const members = Object.values(samityApprovedMembers);
@@ -2919,6 +2987,7 @@
             expandedSamityMemberPhone = (expandedSamityMemberPhone === phone) ? null : phone;
             renderSamityMembersList();
         }
+
         function switchOnlineTab(tab) {
             document.getElementById("tabOnlineEntry").classList.toggle("active", tab === 'entry');
             document.getElementById("tabOnlineReg").classList.toggle("active", tab === 'reg');
@@ -2936,6 +3005,7 @@
             const targetNorm = normalizeName(riderName);
             return Object.values(activeSerials).some(item => (phone && item.phone === phone) || normalizeName(item.name) === targetNorm);
         }
+
         async function registerNewRider() {
             const name = document.getElementById("regName").value.trim(), phone = document.getElementById("regPhone").value.trim(), photoFile = document.getElementById("regPhoto").files[0];
             if (!name || phone.length < 11 || !photoFile) { showToast("⚠️ নাম, ফোন ও ছবি দিন।", "error"); return; }
@@ -2947,6 +3017,7 @@
             document.getElementById("loginPhone").value = name;
             switchOnlineTab('entry'); showToast("✅ রাইডার রেজিস্ট্রেশন সফল!", "success");
         }
+
         async function submitOnlineEntry() {
             const query = document.getElementById("loginPhone").value.trim();
             if (!query) { showToast("⚠️ নাম বা নম্বর দিন।", "error"); return; }
@@ -2966,6 +3037,7 @@
             await db.ref('activeSerials').push({ name: rider.name, phone: foundPhone, photo: rider.photo, type: 'online', timestamp: Date.now() });
             showToast(`✅ ${rider.name}, সিরিয়াল যুক্ত হয়েছে!`, "success");
         }
+
         async function submitManualEntry() {
             const name = document.getElementById("manualRiderName").value.trim();
             if (!name) return;
@@ -2977,6 +3049,7 @@
             await db.ref('activeSerials').push({ name, phone: "", photo: "", type: 'manual', timestamp: Date.now(), entryLat: userLat, entryLng: userLng });
             document.getElementById("manualRiderName").value = ""; showToast(`✅ ${name} সিরিয়ালে যুক্ত হয়েছেন!`, "success");
         }
+
         async function takeRiderBreak(serialId) {
             const item = activeSerials[serialId];
             if (!item) return;
@@ -2991,6 +3064,7 @@
             await db.ref('activeSerials/' + serialId).update({ isOnBreak: true, breakStartTime: Date.now(), breakDurationMin: secret.breakMin });
             showToast(`☕ ${item.name} বিরতিতে গেছেন।`, "info");
         }
+
         async function returnFromRiderBreak(serialId) {
             const item = activeSerials[serialId];
             if (!item) return;
@@ -2999,6 +3073,7 @@
             await db.ref('activeSerials/' + serialId).update({ isOnBreak: false, breakStartTime: null, cutStartTime: null });
             showToast(`✅ ${item.name} বিরতি শেষ করেছেন!`, "success");
         }
+
         function checkBreakCountdowns() {
             const now = Date.now();
             Object.entries(activeSerials).forEach(([key, item]) => {
@@ -3011,6 +3086,7 @@
                 }
             });
         }
+
         function checkCutCountdowns() {
             const now = Date.now();
             Object.entries(activeSerials).forEach(([key, item]) => {
@@ -3024,6 +3100,7 @@
                 }
             });
         }
+
         async function requestCutSerial(targetId) {
             const target = activeSerials[targetId];
             if (!target) return;
@@ -3032,6 +3109,7 @@
             await db.ref('activeSerials/' + targetId).update({ cutStartTime: Date.now(), cutBy: myLocalRiderName || "সদস্য" });
             showToast(`⏳ ${target.name}-এর কাউন্টডাউন শুরু হয়েছে।`, "info");
         }
+
         async function cancelCutTimer(targetId) {
             const target = activeSerials[targetId];
             if (!target) return;
@@ -3040,12 +3118,14 @@
             await db.ref('activeSerials/' + targetId).update({ cutStartTime: null, cutBy: null });
             showToast("✅ উপস্থিতি নিশ্চিত হয়েছে!", "success");
         }
+
         async function completeRide(targetId) {
             const target = activeSerials[targetId];
             if (!target) return;
             await db.ref('activeSerials/' + targetId).remove();
             showToast(`🎉 ${target.name} ট্রিপ নিয়ে বের হয়েছেন!`, "success");
         }
+
         function renderSerialList() {
             const sorted = getSortedSerials();
             document.getElementById("totalSerialCount").innerText = sorted.length;
@@ -3098,6 +3178,7 @@
                 `;
             }).join('');
         }
+
         setInterval(() => {
             if (Object.keys(activeSerials).length > 0) { checkCutCountdowns(); checkBreakCountdowns(); renderSerialList(); }
         }, 1000);
