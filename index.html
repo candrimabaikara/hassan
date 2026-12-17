@@ -919,7 +919,7 @@
                             </div>
                             <div>
                                 <label class="form-label">টাকার পরিমাণ (৳)</label>
-                                <input type="number" step="any" id="samityPayAmount" class="form-control" placeholder="২০০">
+                                <input type="number" id="samityPayAmount" class="form-control" placeholder="২০০">
                             </div>
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 6px; margin-bottom: 8px;">
@@ -1053,6 +1053,7 @@
     </div>
 
     <script>
+        const DEFAULT_GAME_START_DATE = "2026-12-13";
         const ONE_MINUTE_MS = 1 * 60 * 1000;
         const OFFICIAL_WINNER_LOCK_MS = ONE_MINUTE_MS;
         const THIRTY_SECONDS_MS = 30 * 1000;
@@ -1084,44 +1085,6 @@
         }
         function safeStorageSet(key, val) {
             try { localStorage.setItem(key, val); } catch (e) {}
-        }
-
-        // কাজ ১ ও কাজ ২ সহায়ক ফাংশন:
-        // ১. টাকার অংক শূন্যের নিচেও মাইনাস হতে পারবে (কোনো জিরো ফ্লোর নেই)।
-        // ২. বার ও ডেট অনুযায়ী ঘরগুলো শুধু সামনের দিকে আগাবে; মাইনাস করলে পিছনে যাবে না এবং দীর্ঘ সময় পরেও সচল থাকবে।
-        const forwardSlotHighWaterMap = {};
-        function getForwardOnlySlotPool(memberObj) {
-            const key = (memberObj && (memberObj.phone || memberObj.id || memberObj.name)) || "__anon__";
-            const rawCurrent = roundMoneyCalc(
-                memberObj?.forwardSlotPool ??
-                memberObj?.slotForwardProgress ??
-                memberObj?.totalDepositedPool ??
-                memberObj?.weeklyQuotaPool ??
-                memberObj?.dailyDrawPaid ??
-                memberObj?.weeklyPaid ??
-                0
-            );
-            const persistedHigh = roundMoneyCalc(
-                safeStorageGet("fwdSlotPool_" + key, "0")
-            );
-            const prevMemHigh = roundMoneyCalc(forwardSlotHighWaterMap[key] || 0);
-            const nextHigh = Math.max(0, rawCurrent, persistedHigh, prevMemHigh);
-            forwardSlotHighWaterMap[key] = nextHigh;
-            safeStorageSet("fwdSlotPool_" + key, String(nextHigh));
-            return nextHigh;
-        }
-        function applyForwardOnlyMoneyDelta(currentAmount, deltaAmount, memberObj = null) {
-            const updatedAmount = roundMoneyCalc(roundMoneyCalc(currentAmount) + roundMoneyCalc(deltaAmount));
-            if (memberObj) {
-                const prevPool = getForwardOnlySlotPool(memberObj);
-                const candidatePool = roundMoneyCalc(prevPool + roundMoneyCalc(deltaAmount));
-                if (candidatePool > prevPool) {
-                    const key = (memberObj.phone || memberObj.id || memberObj.name) || "__anon__";
-                    forwardSlotHighWaterMap[key] = candidatePool;
-                    safeStorageSet("fwdSlotPool_" + key, String(candidatePool));
-                }
-            }
-            return updatedAmount;
         }
 
         if ('serviceWorker' in navigator) {
@@ -1232,7 +1195,7 @@
         let samityConfig = {
             registrationOpen: true,
             dailyQuota: 200,
-            drawStartDate: "",
+            drawStartDate: DEFAULT_GAME_START_DATE,
             drawDay: "Daily",
             drawTime: "21:00-21:30",
             forcedWinner: "",
@@ -1375,14 +1338,13 @@
             return entries;
         }
 
-        // কাজ ২ মূল হিসাব: বার ও ডেট অনুযায়ী ঘরগুলো সামনের দিকে আগাবে,
-        // কিন্তু টাকা মাইনাস করলে পিছনে যাবে না এবং সময়ের সাথে সীমাবদ্ধ হবে না।
+        // [FIXED] বার ও ডেট অনুযায়ী ঘর শুধু সামনের দিকে আগাবে — টাকা মাইনাস করলেও পিছনে যাবে না।
         function computeMemberWeekQuotaSlots(memberObj) {
             const nowDate = getServerAlignedDate();
             const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
             const todayKey = formatDateKey(todayMidnight);
-            let startAnchor = todayMidnight;
-            const anchorKey = samityConfig?.drawStartDate || memberObj?.quotaStartDateKey || "";
+            const anchorKey = samityConfig?.drawStartDate || memberObj?.quotaStartDateKey || DEFAULT_GAME_START_DATE;
+            let startAnchor = new Date(DEFAULT_GAME_START_DATE + "T00:00:00");
             if (anchorKey) {
                 const parsed = new Date(anchorKey + "T00:00:00");
                 if (!isNaN(parsed.getTime())) startAnchor = parsed;
@@ -1391,8 +1353,26 @@
                 startAnchor = new Date(appDate.getFullYear(), appDate.getMonth(), appDate.getDate());
             }
             const quota = getRequiredDrawQuota();
-            const forwardProgressAmount = getForwardOnlySlotPool(memberObj);
-            const fullButtonsCount = Math.floor(forwardProgressAmount / quota);
+            const mKey = memberObj?.phone || "";
+            const storageKey = mKey ? `maxProgressPool_${anchorKey}_${mKey}` : "";
+            const localSavedMax = storageKey ? Number(safeStorageGet(storageKey, "0")) : 0;
+
+            const rawDeposited = Math.max(
+                0,
+                roundMoneyCalc(memberObj?.highestDepositedEver ?? 0),
+                roundMoneyCalc(memberObj?.totalDepositedPool ?? 0),
+                roundMoneyCalc(memberObj?.weeklyQuotaPool ?? 0),
+                roundMoneyCalc(memberObj?.dailyDrawPaid ?? 0),
+                roundMoneyCalc(memberObj?.weeklyPaid ?? 0),
+                localSavedMax
+            );
+
+            if (storageKey && rawDeposited > localSavedMax) {
+                safeStorageSet(storageKey, String(rawDeposited));
+            }
+
+            const totalDepositedEver = rawDeposited;
+            const fullButtonsCount = Math.floor(totalDepositedEver / quota);
             const diffDaysFromStart = Math.max(0, Math.round((todayMidnight.getTime() - startAnchor.getTime()) / 86400000));
             const totalDaysToRender = Math.max(7, diffDaysFromStart + 1, fullButtonsCount + 2);
             const drawDayMode = samityConfig?.drawDay || "Daily";
@@ -1419,7 +1399,7 @@
                     isToday: dKey === todayKey
                 });
             }
-            let pool = forwardProgressAmount;
+            let pool = totalDepositedEver;
             for (let i = 0; i < slots.length; i++) {
                 if (pool <= 0) break;
                 if (!slots[i].isDueDay) continue;
@@ -1448,10 +1428,10 @@
         function renderSevenDaysGridHTML(memberOrWallet) {
             const memberObj = typeof memberOrWallet === "object" && memberOrWallet !== null
                 ? memberOrWallet
-                : { weeklyPaid: memberOrWallet, forwardSlotPool: memberOrWallet };
+                : { totalDepositedPool: memberOrWallet };
             const allSlots = computeMemberWeekQuotaSlots(memberObj);
             const firstUnpaidIdx = allSlots.findIndex((s) => !s.isFull);
-            const startIdx = firstUnpaidIdx > 2 ? Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7)) : 0;
+            const startIdx = firstUnpaidIdx > 2 ? Math.min(firstUnpaidIdx - 1, Math.max(0, allSlots.length - 7)) : Math.max(0, allSlots.length - 7);
             const visibleSlots = allSlots.slice(startIdx, startIdx + 7);
             return `
                 <div class="seven-days-grid">
@@ -1490,7 +1470,6 @@
             });
             return list;
         }
-
         function playWheelTickSound() {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1939,10 +1918,11 @@
         });
 
         db.ref('tanSamity/config').on('value', (snap) => {
+            const remote = snap.val() || {};
             samityConfig = {
                 registrationOpen: true,
                 dailyQuota: 200,
-                drawStartDate: "",
+                drawStartDate: DEFAULT_GAME_START_DATE,
                 drawDay: "Daily",
                 drawTime: "21:00-21:30",
                 forcedWinner: "",
@@ -1955,8 +1935,9 @@
                 officialDrawCooldownUntil: 0,
                 officialDrawCompletedForDate: "",
                 memberIdQuotas: {},
-                ...(snap.val() || {})
+                ...remote
             };
+            if (!samityConfig.drawStartDate) samityConfig.drawStartDate = DEFAULT_GAME_START_DATE;
             const isDaily = (samityConfig.drawDay === "Daily");
             document.getElementById("drawTypeBadgeHeader").innerText = isDaily ? "প্রতিদিনের খেলা" : "সাপ্তাহিক খেলা";
             applyLotteryAndSerialVisibility();
@@ -1970,9 +1951,6 @@
 
         db.ref('tanSamity/approvedMembers').on('value', (snap) => {
             samityApprovedMembers = snap.val() || {};
-            Object.entries(samityApprovedMembers).forEach(([kPhone, m]) => {
-                if (m) getForwardOnlySlotPool({ phone: kPhone, ...m });
-            });
             renderSamityMembersList();
             renderDualPaymentLists();
             renderPublicCashiersBalanceBar();
@@ -2168,7 +2146,8 @@
             let durationMin = (endH * 60 + endM) - (startH * 60 + startM);
             if (durationMin < 0) durationMin += 1440;
             const quotaAmt = getRequiredDrawQuota();
-            const startDateBadge = samityConfig.drawStartDate ? ` | 📅 শুরু: ${samityConfig.drawStartDate}` : "";
+            const activeStart = samityConfig.drawStartDate || DEFAULT_GAME_START_DATE;
+            const startDateBadge = activeStart ? ` | 📅 শুরু: ${activeStart}` : "";
             const scheduleSubInfo = `
                 <div style="font-size:9.5px; color:#fde047; font-weight:600; margin-top:2px;">⏰ ${start12} - ${end12} (${durationMin} মিঃ)${startDateBadge}</div>
                 <div style="font-size:10px; color:#86efac; font-weight:700; margin-top:1px;">💰 নির্ধারিত টাকা: ৳${quotaAmt}</div>
@@ -2227,8 +2206,9 @@
 
         function isWithinScheduleTime() {
             const now = getServerAlignedDate();
-            if (samityConfig.drawStartDate) {
-                const parts = samityConfig.drawStartDate.split("-");
+            const activeStart = samityConfig.drawStartDate || DEFAULT_GAME_START_DATE;
+            if (activeStart) {
+                const parts = activeStart.split("-");
                 if (parts.length === 3) {
                     const startD = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0, 0);
                     const todayD = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
@@ -2335,7 +2315,7 @@
             if (!isWithinScheduleTime() || isOfficialDrawCompletedForToday()) return;
             if (samityConfig.isWheelLocked || isSpinningWheel) return;
             const minsLeft = getMinutesUntilScheduleEnd();
-            const roundKey = `${getTodayDateKey()}_${samityConfig.drawStartDate || ""}_${samityConfig.drawTime}`;
+            const roundKey = `${getTodayDateKey()}_${samityConfig.drawStartDate || DEFAULT_GAME_START_DATE}_${samityConfig.drawTime}`;
             if (minsLeft > 0 && minsLeft <= 6 && autoFallbackSpinTriggeredForRound !== roundKey) {
                 autoFallbackSpinTriggeredForRound = roundKey;
                 const eligible = getWheelEligibleEntries();
@@ -2887,7 +2867,7 @@
                 showToast("আগের পেমেন্ট অনুমোদনের অপেক্ষায় আছে। সেটি নিষ্পত্তি না হওয়া পর্যন্ত নতুন পেমেন্ট পাঠানো যাবে না।", "error");
                 return;
             }
-            if (amount === 0 || isNaN(amount)) { showToast("⚠️ টাকার পরিমাণ লিখুন।", "error"); return; }
+            if (amount <= 0) { showToast("⚠️ টাকার পরিমাণ লিখুন।", "error"); return; }
             if (paymentMethod !== "Cash" && senderPhone.length < 11) {
                 showToast("⚠️ যে বিকাশ/নগদ নাম্বার থেকে টাকা পাঠিয়েছেন সেটি লিখুন!", "error"); return;
             }
@@ -2895,17 +2875,14 @@
             if (slipFile) {
                 slipBase64 = await compressImageToBase64(slipFile, 300);
             }
-            const targetMember = samityApprovedMembers[targetKey];
-            const nextWalletPreview = applyForwardOnlyMoneyDelta(targetMember.weeklyPaid || 0, amount, targetMember);
             const reqId = "pay_" + Date.now();
             await db.ref('tanSamity/pendingPayments/' + reqId).set({
                 id: reqId,
                 targetPhone: targetKey,
-                targetName: targetMember.name,
-                targetPhoto: targetMember.photo || "",
+                targetName: samityApprovedMembers[targetKey].name,
+                targetPhoto: samityApprovedMembers[targetKey].photo || "",
                 cashierId: cashierId,
                 amount: amount,
-                nextWalletPreview: nextWalletPreview,
                 paymentMethod: paymentMethod,
                 senderPhone: senderPhone || "হাতে ক্যাশ",
                 slipPhoto: slipBase64,
@@ -2915,7 +2892,7 @@
             document.getElementById("samityPayAmount").value = "";
             document.getElementById("samitySenderPhone").value = "";
             document.getElementById("samityPaySlipPhoto").value = "";
-            showToast(`✅ ${formatSignedMoneyText(amount)} (${paymentMethod}) রিকোয়েস্ট পাঠানো হয়েছে!`, "success");
+            showToast(`✅ ৳${amount} (${paymentMethod}) রিকোয়েস্ট পাঠানো হয়েছে!`, "success");
         }
 
         function renderSamityRecentRequests() {
@@ -2926,7 +2903,7 @@
                 const statusBadge = p.status === 'approved' ? '✅ অ্যাপ্রুভড' : (p.status === 'rejected' ? '❌ বাতিল' : '⏳ পেন্ডিং');
                 return `
                     <div style="background:#f8fafc; padding:5px 7px; border-radius:6px; margin-top:4px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
-                        <span><strong>${p.targetName}</strong> - ${formatSignedMoneyText(roundMoneyCalc(p.amount))} [${p.paymentMethod || 'bKash'}]</span>
+                        <span><strong>${p.targetName}</strong> - ৳${roundMoneyCalc(p.amount)} [${p.paymentMethod || 'bKash'}]</span>
                         <span>${statusBadge}</span>
                     </div>
                 `;
